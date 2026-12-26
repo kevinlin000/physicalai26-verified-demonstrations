@@ -1,0 +1,8 @@
+{
+  "comment": "The second round of the Entry level and the Advanced level on one machine. While the cup policies are trained, the desk datasets are recorded, after tools/check_desk_smoke.py has accepted the smoke test. The policies that matter most come first.",
+  "include": ["entry_2", "advanced"],
+  "order": [
+    "act_smoke", "act_cup_v2", "act_cup_v2_nodrop", "act_desk_v4", "act_cup_v1_nodrop", "act_desk_v3", "act_cup_v0_nodrop",
+    "act_desk_v0", "act_desk_v1", "act_desk_v2"
+  ]
+}

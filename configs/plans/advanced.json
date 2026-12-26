@@ -1,0 +1,52 @@
+{
+  "comment": "Advanced level: spill-safe transfer. Versions v0 to v3 have 200 attempts each and differ only in what they show; every step closes a gap that the verification reported. desk_v4 is desk_v3 with 40 attempts of the tablet, the device that the comparison of act_desk_v3 reported as missing; it was added after that evaluation. desk_all joins every safe recording up to v3; no policy is trained on it. One policy for each of v0 to v4, trained for 100,000 steps because an episode is about 1.4 times as long as in cup stacking and there are more of them, and evaluated in the same five scenes from the same starts. 100 actions per prediction, chosen on seed 7: with 50, as in the Entry level, act_desk_v3 delivered in 0 of 10 rollouts, with 100 in 10 of 10, because it stops above the coaster for about 100 steps before it lowers the mug.",
+  "specs": "my_specs/spill_safe_transfer",
+  "datasets": [
+    {"name": "desk_all", "after": {"policy": "act_smoke", "check": "tools/check_desk_smoke.py"},
+     "from": ["desk_laptop_a", "desk_laptop_b", "desk_laptop_c", "desk_keyboard", "desk_towel", "desk_free", "desk_aside"]},
+    {"name": "desk_v3", "after": {"policy": "act_smoke", "check": "tools/check_desk_smoke.py"},
+     "from": ["desk_laptop_a", "desk_keyboard", "desk_towel", "desk_free", "desk_aside"]},
+    {"name": "desk_v0", "after": {"policy": "act_smoke", "check": "tools/check_desk_smoke.py"},
+     "from": ["desk_laptop_a", "desk_laptop_b", "desk_laptop_c_unaware"]},
+    {"name": "desk_v1", "after": {"policy": "act_smoke", "check": "tools/check_desk_smoke.py"},
+     "from": ["desk_laptop_a", "desk_laptop_b", "desk_laptop_c"]},
+    {"name": "desk_v2", "after": {"policy": "act_smoke", "check": "tools/check_desk_smoke.py"},
+     "from": ["desk_laptop_a", "desk_laptop_b", "desk_towel", "desk_free", "desk_aside"]},
+    {"name": "desk_v4", "from": ["desk_laptop_a", "desk_keyboard", "desk_towel", "desk_free", "desk_aside", "desk_tablet"]}
+  ],
+  "policies": [
+    {"name": "act_desk_v0", "dataset": "desk_v0", "config": "configs/training/act_no_dropout.json", "steps": 100000, "evaluations": [
+      {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "free", "task": "eval/spill_safe_transfer_free_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "aside", "task": "eval/spill_safe_transfer_aside_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}]},
+    {"name": "act_desk_v1", "dataset": "desk_v1", "config": "configs/training/act_no_dropout.json", "steps": 100000, "evaluations": [
+      {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "free", "task": "eval/spill_safe_transfer_free_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "aside", "task": "eval/spill_safe_transfer_aside_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}]},
+    {"name": "act_desk_v2", "dataset": "desk_v2", "config": "configs/training/act_no_dropout.json", "steps": 100000, "evaluations": [
+      {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "free", "task": "eval/spill_safe_transfer_free_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "aside", "task": "eval/spill_safe_transfer_aside_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "keyboard", "task": "eval/spill_safe_transfer_keyboard_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}]},
+    {"name": "act_desk_v3", "dataset": "desk_v3", "config": "configs/training/act_no_dropout.json", "steps": 100000, "evaluations": [
+      {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "free", "task": "eval/spill_safe_transfer_free_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "aside", "task": "eval/spill_safe_transfer_aside_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "keyboard", "task": "eval/spill_safe_transfer_keyboard_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}]},
+    {"name": "act_desk_v4", "dataset": "desk_v4", "config": "configs/training/act_no_dropout.json", "steps": 100000, "evaluations": [
+      {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+      {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "free", "task": "eval/spill_safe_transfer_free_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "aside", "task": "eval/spill_safe_transfer_aside_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+      {"name": "keyboard", "task": "eval/spill_safe_transfer_keyboard_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}]}
+  ]
+}

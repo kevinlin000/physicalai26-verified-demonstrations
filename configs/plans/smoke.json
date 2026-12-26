@@ -1,0 +1,15 @@
+{
+  "comment": "Every step of the Advanced plan once: two attempts per recording, 200 training steps, two episodes per scene. The policy cannot do anything.",
+  "specs": "my_specs/spill_safe_transfer",
+  "datasets": [
+    {"name": "smoke_desk", "from": ["look_laptop", "look_laptop_unaware", "look_free", "look_aside", "look_towel", "look_keyboard"]}
+  ],
+  "policies": [
+    {"name": "act_smoke", "dataset": "smoke_desk", "steps": 200, "evaluations": [
+      {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 2, "seed": 42},
+      {"name": "free", "task": "eval/spill_safe_transfer_free_eval.py", "episodes": 2, "seed": 42},
+      {"name": "aside", "task": "eval/spill_safe_transfer_aside_eval.py", "episodes": 2, "seed": 42},
+      {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 2, "seed": 42},
+      {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 2, "seed": 42}]}
+  ]
+}

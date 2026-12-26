@@ -1,0 +1,10 @@
+{
+  "comment": "act.json without dropout. ACT's default dropout of 0.1 shifts the predictions when it is switched off for the rollouts (docs/experiments.md, section 5).",
+  "policy": {"type": "act", "chunk_size": 100, "n_action_steps": 100, "dropout": 0.0},
+  "batch_size": 8,
+  "steps": 60000,
+  "save_freq": 20000,
+  "log_freq": 100,
+  "seed": 1000,
+  "mixed_precision": "auto"
+}

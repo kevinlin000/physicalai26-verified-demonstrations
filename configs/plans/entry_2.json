@@ -1,0 +1,32 @@
+{
+  "comment": "Entry level, second round: the same three datasets trained without dropout, and the number of actions carried out per prediction. That number was chosen on the validation seed 7 after 25 episodes (100 actions: 7 successes, 50 actions: 24), before any official episode of these policies; all three use it. The smoke test of the desk task comes first, so that there is time to look at it.",
+  "specs": "my_specs/cup_stacking",
+  "accept_unmarked_results": true,
+  "datasets": [
+    {"name": "smoke_desk", "from": ["look_laptop", "look_laptop_unaware", "look_free", "look_aside", "look_towel", "look_keyboard"], "specs": "my_specs/spill_safe_transfer", "fresh_code": true},
+    {"name": "cup_v2", "from": ["cup_wide_paced", "cup_wide_paced_2"]},
+    {"name": "cup_v0", "from": ["cup_default_course"]},
+    {"name": "cup_v1", "from": ["cup_wide_course", "cup_wide_course_2"]}
+  ],
+  "policies": [
+    {"name": "act_smoke", "dataset": "smoke_desk", "steps": 200, "fresh_code": true, "evaluations": [
+      {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 2, "seed": 42},
+      {"name": "free", "task": "eval/spill_safe_transfer_free_eval.py", "episodes": 2, "seed": 42},
+      {"name": "aside", "task": "eval/spill_safe_transfer_aside_eval.py", "episodes": 2, "seed": 42},
+      {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 2, "seed": 42},
+      {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 2, "seed": 42}]},
+    {"name": "act_cup_v2", "dataset": "cup_v2", "evaluations": [
+      {"name": "validation_h50", "task": "eval/cup_stacking_eval.py", "episodes": 50, "seed": 7, "action_horizon": 50},
+      {"name": "validation_h25", "task": "eval/cup_stacking_eval.py", "episodes": 50, "seed": 7, "action_horizon": 25}]},
+    {"name": "act_cup_v2_nodrop", "dataset": "cup_v2", "config": "configs/training/act_no_dropout.json", "evaluations": [
+      {"name": "validation", "task": "eval/cup_stacking_eval.py", "episodes": 25, "seed": 7},
+      {"name": "validation_h50", "task": "eval/cup_stacking_eval.py", "episodes": 50, "seed": 7, "action_horizon": 50},
+      {"name": "official", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 42, "action_horizon": 50},
+      {"name": "validation_h25", "task": "eval/cup_stacking_eval.py", "episodes": 25, "seed": 7, "action_horizon": 25}]},
+    {"name": "act_cup_v1_nodrop", "dataset": "cup_v1", "config": "configs/training/act_no_dropout.json", "evaluations": [
+      {"name": "official", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 42, "action_horizon": 50}]},
+    {"name": "act_cup_v0_nodrop", "dataset": "cup_v0", "config": "configs/training/act_no_dropout.json", "evaluations": [
+      {"name": "official", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 42, "action_horizon": 50},
+      {"name": "default", "task": "eval/cup_stacking_default_eval.py", "episodes": 50, "seed": 42, "action_horizon": 50}]}
+  ]
+}

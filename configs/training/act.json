@@ -1,0 +1,10 @@
+{
+  "comment": "ACT with LeRobot's default architecture. Every dataset is trained with this file, so two policies differ only in their data.",
+  "policy": {"type": "act", "chunk_size": 100, "n_action_steps": 100},
+  "batch_size": 8,
+  "steps": 60000,
+  "save_freq": 20000,
+  "log_freq": 100,
+  "seed": 1000,
+  "mixed_precision": "auto"
+}

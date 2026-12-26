@@ -1,0 +1,15 @@
+{
+  "comment": "Entry level: three versions of the cup stacking dataset, one policy each, the same 100 episodes of the course's evaluation for all.",
+  "specs": "my_specs/cup_stacking",
+  "accept_unmarked_results": true,
+  "datasets": [
+    {"name": "cup_v2", "from": ["cup_wide_paced", "cup_wide_paced_2"]},
+    {"name": "cup_v0", "from": ["cup_default_course"]},
+    {"name": "cup_v1", "from": ["cup_wide_course", "cup_wide_course_2"]}
+  ],
+  "policies": [
+    {"name": "act_cup_v2", "dataset": "cup_v2", "evaluations": [{"name": "official", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 42}, {"name": "validation", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 7}]},
+    {"name": "act_cup_v0", "dataset": "cup_v0", "evaluations": [{"name": "official", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 42}]},
+    {"name": "act_cup_v1", "dataset": "cup_v1", "evaluations": [{"name": "official", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 42}]}
+  ]
+}
