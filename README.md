@@ -11,7 +11,7 @@ trained on different versions of the data. A line is the centre of the mug; it i
 
 ## Results in short
 
-**Cup stacking (Entry level).** Three datasets, the same training, the same 100 starts (seed 42):
+**Cup stacking (Entry level).** Three datasets, the same network and settings, the same 100 starts (seed 42):
 
 | Training data | Coverage requirements met | Success |
 |---|---|---|
@@ -31,9 +31,9 @@ The verification shows where `cup_v1` has gaps, and it can do so before anything
 |---|---|---|---|---|---|---|
 | `desk_v0`: half of the episodes cross the laptop | 21 / 50 | – | 17 / 50 * | 24 / 25 * | 21 / 25 * | 25 / 25 * |
 | `desk_v1`: all episodes keep the rule | 50 / 50 | – | 41 / 50 * | 24 / 25 * | 25 / 25 * | 25 / 25 * |
-| `desk_v2`: + towel, nothing, laptop aside | 49 / 50 | 4 / 25 * | 0 / 50 * | 25 / 25 | 25 / 25 | 25 / 25 |
-| `desk_v3`: + keyboard | 48 / 50 | 17 / 25 | 0 / 50 * | 24 / 25 | 25 / 25 | 25 / 25 |
-| `desk_v4`: + tablet | 46 / 50 | 22 / 25 | 46 / 50 | 24 / 25 | 25 / 25 | 23 / 25 |
+| `desk_v2`: half of the laptop episodes replaced by towel, nothing and laptop aside | 49 / 50 | 4 / 25 * | 0 / 50 * | 25 / 25 | 25 / 25 | 25 / 25 |
+| `desk_v3`: 40 more laptop episodes replaced by the keyboard | 48 / 50 | 17 / 25 | 0 / 50 * | 24 / 25 | 25 / 25 | 25 / 25 |
+| `desk_v4`: 40 episodes with the tablet added | 46 / 50 | 22 / 25 | 46 / 50 | 24 / 25 | 25 / 25 | 23 / 25 |
 
 \* the training data has no episode of this scene.
 
@@ -43,7 +43,7 @@ The verification shows where `cup_v1` has gaps, and it can do so before anything
   41 of 50 rollouts, but it makes the same detour around a towel and with nothing on the way. With half of the laptop episodes replaced by scenes in which the straight way is right (`desk_v2`), the needless detours ended, and the policy carried the mug over the tablet in
   50 of 50. The comparison tool names the missing device, and with episodes that show it the result changed (keyboard: `desk_v2` to `desk_v3`; tablet: `desk_v3` to `desk_v4`).
 - With all six scenes in the data (`desk_v4`), one policy goes around three kinds of devices and straight over a towel: 186 of 200 mugs delivered safely.
-- Every policy was trained once. The numbers compare these policies, not every possible training. More limits: [docs/reproducibility.md](docs/reproducibility.md).
+- Every policy was trained once, and not all in the same precision: `cup_v0`, `desk_v1`, `desk_v2` and `desk_v4` in bf16, `cup_v1`, `cup_v2` and `desk_v3` in fp16, `desk_v0` in both, one after the other. The numbers compare these policies, not every possible training. More limits: [docs/reproducibility.md](docs/reproducibility.md).
 
 ## What is new here
 
