@@ -73,7 +73,12 @@
      0.1843
     ]
    }
-  ]
+  ],
+  "far": {
+   "distance": 0.29,
+   "success": 5,
+   "attempts": 61
+  }
  },
  "cup_v2": {
   "attempts": 200,
@@ -138,6 +143,11 @@
      1.0
     ]
    }
-  ]
+  ],
+  "far": {
+   "distance": 0.29,
+   "success": 56,
+   "attempts": 61
+  }
  }
 }
