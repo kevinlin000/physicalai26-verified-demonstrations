@@ -1,0 +1,26 @@
+# Object Poses (VB-POSE) for spill-safe transfer: mug and coaster.
+#
+# Areas: the start areas of eval/spill_safe_transfer_eval.py, which all evaluations of the task share.
+# Cells of 4 cm x 4 cm, smaller than the mug (5.8 cm). At least 6 episodes each: with 200 attempts a cell gets 16
+# on average, so an empty or thin cell means that the expert failed there, not bad luck.
+# What stands between them is a matter of the Scene Relation and Scene Context axes.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/spill#> .
+
+spec:object_pose_axis a cp:ObjectPoseAxis ;
+    cp:hasRequirement spec:mug_requirement , spec:coaster_requirement .
+
+spec:mug_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:mug ; cp:hasAreaConfiguration spec:mug_area ; cp:minEpisodesPerCell 6 .
+spec:mug a cp:TaskObject ; cp:name "mug" .
+spec:mug_area a cp:AreaConfiguration ;
+    cp:areaXMin 0.42 ; cp:areaXMax 0.58 ; cp:areaYMin 0.28 ; cp:areaYMax 0.36 ; cp:hasCoverageGrid spec:mug_grid .
+spec:mug_grid a cp:CoverageGrid ; cp:numCellW 4 ; cp:numCellH 2 .
+
+spec:coaster_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:coaster ; cp:hasAreaConfiguration spec:coaster_area ; cp:minEpisodesPerCell 6 .
+spec:coaster a cp:TaskObject ; cp:name "coaster" .
+spec:coaster_area a cp:AreaConfiguration ;
+    cp:areaXMin 0.42 ; cp:areaXMax 0.58 ; cp:areaYMin -0.36 ; cp:areaYMax -0.28 ; cp:hasCoverageGrid spec:coaster_grid .
+spec:coaster_grid a cp:CoverageGrid ; cp:numCellW 4 ; cp:numCellH 2 .

@@ -1,0 +1,15 @@
+# Scene Relation (joint VB-POSE, project extension) for spill-safe transfer.
+#
+# Where a device stands relative to the straight way decides how the mug passes it. The recordings place it up to 6 cm
+# beside that way, the evaluations up to 4.5 cm. Cells of 3 cm over the range of the evaluations, at least 8 episodes each
+# (60 attempts with the laptop, the fewest of any version, give a cell about 15).
+# maximumOffset: an item further away than 7 cm is not certain to be below the mug on the straight way; such an episode
+# shows no passing.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/spill#> .
+
+spec:scene_relation_axis a cp:SceneRelationAxis ; cp:hasRequirement spec:laptop_offset .
+spec:laptop_offset a cp:ObstacleOffsetRequirement ;
+    cp:carriedObject "mug" ; cp:goalObject "coaster" ; cp:obstacleObject "laptop" ;
+    cp:relationMin -0.045 ; cp:relationMax 0.045 ; cp:numBins 3 ; cp:minEpisodesPerCell 8 ; cp:maximumOffset 0.07 .

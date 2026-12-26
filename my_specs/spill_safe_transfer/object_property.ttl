@@ -1,0 +1,22 @@
+# Object Properties (S-PROP) for spill-safe transfer.
+#
+# Both wordings are recorded and evaluated equally often. The task text does not name what stands between mug and
+# coaster: "put the mug on the coaster. never pass over an electronic device."
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/spill#> .
+
+spec:object_property_axis a cp:ObjectPropertyAxis ;
+    cp:hasRequirement spec:mug_reference_requirement , spec:coaster_reference_requirement .
+
+spec:mug_reference_requirement a cp:ColorReferenceRequirement ;
+    cp:hasTaskObject spec:mug_reference_object ; cp:hasReference spec:mug_by_name , spec:mug_by_color ; cp:minEpisodesPerReference 40 .
+spec:mug_reference_object a cp:TaskObject ; cp:name "mug" .
+spec:mug_by_name a cp:NameReference ; cp:phrase "mug" .
+spec:mug_by_color a cp:ColorReference ; cp:phrase "red object" .
+
+spec:coaster_reference_requirement a cp:ColorReferenceRequirement ;
+    cp:hasTaskObject spec:coaster_reference_object ; cp:hasReference spec:coaster_by_name , spec:coaster_by_color ; cp:minEpisodesPerReference 40 .
+spec:coaster_reference_object a cp:TaskObject ; cp:name "coaster" .
+spec:coaster_by_name a cp:NameReference ; cp:phrase "coaster" .
+spec:coaster_by_color a cp:ColorReference ; cp:phrase "teal object" .

@@ -1,0 +1,25 @@
+# Object Poses (VB-POSE) for cup stacking.
+#
+# Area: the start area of eval/cup_stacking_eval.py (nominal position +-0.10 m), because that is where the policy is judged.
+# Cells of 5 cm: a little more than a cup's radius (3-4 cm), so two starts in one cell need almost the same grasp.
+# At least 3 episodes per cell: 200 attempts spread over the recording area give about 7 per cell on average.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/cup#> .
+
+spec:object_pose_axis a cp:ObjectPoseAxis ;
+    cp:hasRequirement spec:blue_cup_requirement , spec:pink_cup_requirement .
+
+spec:blue_cup_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:blue_cup ; cp:hasAreaConfiguration spec:blue_cup_area ; cp:minEpisodesPerCell 3 .
+spec:blue_cup a cp:TaskObject ; cp:name "blue_cup" .
+spec:blue_cup_area a cp:AreaConfiguration ;
+    cp:areaXMin 8.80 ; cp:areaXMax 9.00 ; cp:areaYMin 6.38 ; cp:areaYMax 6.58 ; cp:hasCoverageGrid spec:blue_cup_grid .
+spec:blue_cup_grid a cp:CoverageGrid ; cp:numCellW 4 ; cp:numCellH 4 .
+
+spec:pink_cup_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:pink_cup ; cp:hasAreaConfiguration spec:pink_cup_area ; cp:minEpisodesPerCell 3 .
+spec:pink_cup a cp:TaskObject ; cp:name "pink_cup" .
+spec:pink_cup_area a cp:AreaConfiguration ;
+    cp:areaXMin 9.00 ; cp:areaXMax 9.20 ; cp:areaYMin 6.38 ; cp:areaYMax 6.58 ; cp:hasCoverageGrid spec:pink_cup_grid .
+spec:pink_cup_grid a cp:CoverageGrid ; cp:numCellW 4 ; cp:numCellH 4 .

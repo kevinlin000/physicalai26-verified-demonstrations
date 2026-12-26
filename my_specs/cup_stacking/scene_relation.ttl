@@ -1,0 +1,13 @@
+# Scene Relation (project extension) for cup stacking: how far apart the cups are.
+#
+# The Object Poses spec checks each cup on its own. This one checks the pair. Range: from the distance at which the
+# cups are resampled (0.11 m) to the largest distance that occurs in the evaluation area apart from its corners
+# (0.41 m; 0.1 % of the evaluation starts are further apart). Cells of 6 cm; at least 10 episodes per cell.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/cup#> .
+
+spec:scene_relation_axis a cp:SceneRelationAxis ; cp:hasRequirement spec:cup_distance .
+spec:cup_distance a cp:PairDistanceRequirement ;
+    cp:firstObject "blue_cup" ; cp:secondObject "pink_cup" ;
+    cp:relationMin 0.11 ; cp:relationMax 0.41 ; cp:numBins 5 ; cp:minEpisodesPerCell 10 .
