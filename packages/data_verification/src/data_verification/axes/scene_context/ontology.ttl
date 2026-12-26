@@ -1,0 +1,95 @@
+# OWL vocabulary of the Scene Context axis (project extension; extends ontology/core.ttl).
+#
+# Some changes of a scene ask for a different motion: a laptop between a mug and its
+# coaster has to be passed on one side, a towel in the same place need not, and with
+# nothing there the straight way is the right one. STAR-Gen calls this axis Interacting
+# Scene (VB-ISC). A dataset that shows only one of these situations cannot teach the
+# difference, however well the start positions are covered: a policy trained on it can
+# succeed by always making the same detour.
+#
+#   BlockedWayRequirement   an object of betweenClass stands on the way from carried object to goal;
+#                           at least minKinds different classes of objects, in minEpisodes episodes each
+#   FreeWayRequirement      nothing stands there, in minEpisodes episodes
+#
+# An object stands on the way when it is beside the straight way and at most maximumOffset away
+# from it. The way is free when every object is at least minimumOffset away from it. The two
+# numbers follow from the sizes of the objects: up to the first the carried object would pass
+# above the other one, from the second on it would not. What lies between counts as neither.
+# The classes come from ontology/objects.ttl, the positions from the first frame of each
+# episode; nothing new has to be recorded.
+
+@prefix cp:      <http://taica.course/cp/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<http://taica.course/cp/ontology/scene_context> a owl:Ontology ;
+    dcterms:title "Scene Context axis (STAR-Gen VB-ISC)"@en ;
+    owl:imports <http://taica.course/cp/ontology/objects> , <http://taica.course/cp/ontology/scene_relation> ;
+    owl:versionIRI <http://taica.course/cp/ontology/scene_context/1.0.0> .
+
+# ---- Requirements -------------------------------------------------------------
+
+cp:SceneContextAxis a owl:Class ;
+    rdfs:subClassOf
+        cp:GeneralizationAxis ,
+        [ a owl:Restriction ; owl:onProperty cp:hasRequirement ; owl:allValuesFrom cp:WayRequirement ] ;
+    rdfs:label "Scene Context"@en ;
+    cp:starGenAxis "VB-ISC" ;
+    rdfs:comment "Which situations that ask for different behaviour the demonstrations show."@en .
+
+cp:WayRequirement a owl:Class ;
+    rdfs:subClassOf
+        cp:AxisRequirement ,
+        [ a owl:Restriction ; owl:onProperty cp:carriedObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+        [ a owl:Restriction ; owl:onProperty cp:goalObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+        [ a owl:Restriction ; owl:onProperty cp:minEpisodes ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:positiveInteger ] ,
+        [ a owl:Restriction ; owl:onProperty cp:hasTaskObject ; owl:someValuesFrom cp:TaskObject ] ;
+    rdfs:label "Way Requirement"@en ;
+    rdfs:comment "What stands on the straight way from a carried object to its goal, and in how many episodes. Its task objects are the typed objects that can stand there."@en .
+
+cp:BlockedWayRequirement a owl:Class ;
+    rdfs:subClassOf
+        cp:WayRequirement ,
+        [ a owl:Restriction ; owl:onProperty cp:betweenClass ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ,
+        [ a owl:Restriction ; owl:onProperty cp:maximumOffset ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:minKinds ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:positiveInteger ] ;
+    rdfs:label "Blocked Way Requirement"@en ;
+    cp:starGenFactor "clutter" ;
+    rdfs:comment "Objects of a class stand between carried object and goal: at least minKinds different kinds (subclasses), in at least minEpisodes episodes each."@en .
+
+cp:FreeWayRequirement a owl:Class ;
+    rdfs:subClassOf
+        cp:WayRequirement ,
+        [ a owl:Restriction ; owl:onProperty cp:minimumOffset ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ;
+    owl:disjointWith cp:BlockedWayRequirement ;
+    rdfs:label "Free Way Requirement"@en ;
+    rdfs:comment "Nothing stands between carried object and goal, in at least minEpisodes episodes."@en .
+
+# ---- Verification results -----------------------------------------------------
+
+cp:WayCount a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:ofRequirement ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:WayRequirement ] ,
+        [ a owl:Restriction ; owl:onProperty cp:episodeCount ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:nonNegativeInteger ] ;
+    rdfs:label "Way Count"@en ;
+    rdfs:comment "In how many dataset episodes one object, or nothing, stands on the way. Written by verify."@en .
+
+cp:WayPlacement a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:ofRun ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:Run ] ,
+        [ a owl:Restriction ; owl:onProperty cp:covered ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:boolean ] ;
+    rdfs:label "Way Placement"@en ;
+    rdfs:comment "What stood on the way in a finished run, and whether the dataset shows that situation often enough."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( cp:WayRequirement cp:WayCount cp:WayPlacement cp:Dataset cp:Episode cp:Rollout cp:Run cp:TaskObject cp:Position cp:Finding ) .
+
+# ---- Properties ---------------------------------------------------------------
+
+cp:betweenClass a owl:AnnotationProperty ; rdfs:label "between class"@en ; rdfs:comment "The class of the objects that stand on the way, such as cp:ElectronicDevice."@en .
+cp:betweenObject a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "between object"@en ; rdfs:comment "Scene name of an object that stands on the way."@en .
+cp:minEpisodes a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger ; rdfs:label "minimum episodes"@en .
+cp:minKinds a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger ; rdfs:label "minimum number of different kinds"@en ; rdfs:comment "Counted by the class each object has in the spec: two laptops are one kind."@en .
+cp:minimumOffset a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "minimum offset"@en ; rdfs:comment "From this distance to the straight way on (m), an object is clear of it."@en .

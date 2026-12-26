@@ -1,0 +1,11 @@
+# image_augmentation of the spill-safe transfer task: copy this file and replace every "TODO".
+# Filled-in example with the reasons for every value: my_specs/spill_safe_transfer/image_augmentation.ttl
+# Guide: docs/spill_safe_transfer.md
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/spill#> .
+
+spec:image_augmentation_axis a cp:ImageAugmentationAxis ; cp:hasRequirement spec:rect_light_requirement .
+spec:rect_light_requirement a cp:LightingRequirement ; cp:lightName "rect_light" ;
+    cp:intensityMin "TODO" ; cp:intensityMax "TODO" ; cp:colorTemperatureMin "TODO" ; cp:colorTemperatureMax "TODO" ;
+    cp:numBinsIntensity "TODO" ; cp:numBinsColorTemperature "TODO" ; cp:minEpisodesPerCell "TODO" .

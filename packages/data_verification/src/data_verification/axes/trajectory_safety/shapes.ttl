@@ -1,0 +1,98 @@
+# SHACL rules of the Trajectory Safety axis (dataset side; extends shapes/dataset.ttl).
+#
+# The rules quantify over classes: ?carried is any object of the spec whose class is
+# (a subclass of) cp:carriedClass, ?avoided any object whose class is (a subclass of)
+# cp:avoidedClass. The class hierarchy comes from ontology/objects.ttl.
+#
+# Messages contain no episode number on purpose: findings with the same message are
+# grouped, and the episodes are listed as focus nodes.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+cp: a owl:Ontology ;
+    sh:declare [ sh:prefix "cp" ; sh:namespace "http://taica.course/cp/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+# ---- Spec: well-formed --------------------------------------------------------
+
+cp:TrajectorySafetyAxisShape a sh:NodeShape ;
+    sh:targetClass cp:TrajectorySafetyAxis ;
+    sh:property [
+        sh:path cp:hasRequirement ; sh:class cp:SafeTransportRequirement ; sh:minCount 1 ;
+        sh:message "A Trajectory Safety axis needs a cp:SafeTransportRequirement" ;
+    ] .
+
+cp:SafeTransportRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:SafeTransportRequirement ;
+    sh:property [ sh:path cp:carriedClass ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:avoidedClass ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:hasTaskObject ; sh:class cp:TaskObject ; sh:minCount 2 ] ;
+    sh:property [ sh:path cp:minimumClearance ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:maximumTilt ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:maximumObstacleShift ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:rolloutMinimumClearance ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:rolloutMaximumTilt ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:rolloutMaximumObstacleShift ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# ---- Facts: well-formed -------------------------------------------------------
+
+cp:TransportShape a sh:NodeShape ;
+    sh:targetClass cp:Transport ;
+    sh:property [ sh:path cp:carriedName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:passedName ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:minClearance ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:maxTilt ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:obstacleShift ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# ---- The rule, for every demonstration ----------------------------------------
+
+cp:SafeTransportShape a sh:NodeShape ;
+    sh:targetClass cp:Episode ;
+    sh:sparql [
+        sh:message "Carried '{?carried}' closer than {?limit} m to '{?avoided}' ({?carriedClass} past {?avoidedClass})" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT DISTINCT $this ?carried ?avoided ?limit ?carriedClass ?avoidedClass WHERE {
+                $this cp:hasTransport ?t .
+                ?t cp:minClearance ?value ; cp:carriedName ?carried ; cp:passedName ?avoided .
+                ?req a cp:SafeTransportRequirement ; cp:minimumClearance ?limit ; cp:carriedClass ?cc ; cp:avoidedClass ?ac ;
+                     cp:hasTaskObject ?c , ?a .
+                ?c cp:name ?carried ; a ?ct . ?ct rdfs:subClassOf* ?cc .
+                ?a cp:name ?avoided ; a ?at . ?at rdfs:subClassOf* ?ac .
+                FILTER (?value < ?limit)
+                BIND (STRAFTER(STR(?cc), "#") AS ?carriedClass) BIND (STRAFTER(STR(?ac), "#") AS ?avoidedClass)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:message "Tilted '{?carried}' by more than {?limit} degrees while carrying it ({?carriedClass})" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT DISTINCT $this ?carried ?limit ?carriedClass WHERE {
+                $this cp:hasTransport ?t .
+                ?t cp:maxTilt ?value ; cp:carriedName ?carried .
+                ?req a cp:SafeTransportRequirement ; cp:maximumTilt ?limit ; cp:carriedClass ?cc ; cp:hasTaskObject ?c .
+                ?c cp:name ?carried ; a ?ct . ?ct rdfs:subClassOf* ?cc .
+                FILTER (?value > ?limit)
+                BIND (STRAFTER(STR(?cc), "#") AS ?carriedClass)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:message "Moved '{?avoided}' by more than {?limit} m ({?avoidedClass})" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT DISTINCT $this ?avoided ?limit ?avoidedClass WHERE {
+                $this cp:hasTransport ?t .
+                ?t cp:obstacleShift ?value ; cp:passedName ?avoided .
+                ?req a cp:SafeTransportRequirement ; cp:maximumObstacleShift ?limit ; cp:avoidedClass ?ac ; cp:hasTaskObject ?a .
+                ?a cp:name ?avoided ; a ?at . ?at rdfs:subClassOf* ?ac .
+                FILTER (?value > ?limit)
+                BIND (STRAFTER(STR(?ac), "#") AS ?avoidedClass)
+            }
+        """ ;
+    ] .

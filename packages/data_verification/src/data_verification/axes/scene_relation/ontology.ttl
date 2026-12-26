@@ -1,0 +1,111 @@
+# OWL vocabulary of the Scene Relation axis (project extension; extends ontology/core.ttl).
+#
+# The provided Object Poses axis (VB-POSE) checks each object on its own: is the
+# blue cup's area covered, is the pink cup's area covered? Two marginal grids can
+# both be full while a whole region of their joint distribution is empty, for
+# example "cups far apart". This axis checks one number that depends on several
+# objects at once:
+#
+#   PairDistanceRequirement     distance between two objects at the start;
+#   ObstacleOffsetRequirement   how far an obstacle stands to the left (+) or right (-)
+#                               of the straight way from a carried object to its goal.
+#                               This is what decides on which side it can be passed.
+#
+# Both refine VB-POSE. With cp:maximumOffset the second one applies only to episodes in
+# which the obstacle stands on the way at all; which situations a dataset must show is the
+# question of the Scene Context axis.
+#
+# A requirement splits [relationMin, relationMax] into numBins cells; every cell
+# needs at least minEpisodesPerCell episodes. Values are computed from the initial
+# positions, which the store already holds; nothing new has to be recorded.
+
+@prefix cp:      <http://taica.course/cp/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<http://taica.course/cp/ontology/scene_relation> a owl:Ontology ;
+    dcterms:title "Scene Relation axis (STAR-Gen VB-POSE, joint)"@en ;
+    owl:imports <http://taica.course/cp/ontology> ;
+    owl:versionIRI <http://taica.course/cp/ontology/scene_relation/1.0.0> .
+
+# ---- Requirements -------------------------------------------------------------
+
+cp:SceneRelationAxis a owl:Class ;
+    rdfs:subClassOf
+        cp:GeneralizationAxis ,
+        [ a owl:Restriction ; owl:onProperty cp:hasRequirement ; owl:allValuesFrom cp:SceneRelationRequirement ] ;
+    rdfs:label "Scene Relation"@en ;
+    cp:starGenAxis "VB-POSE" ;
+    rdfs:comment "How the objects of a scene stand to each other when an episode starts, as opposed to where each of them stands."@en .
+
+cp:SceneRelationRequirement a owl:Class ;
+    rdfs:subClassOf
+        cp:AxisRequirement ,
+        [ a owl:Restriction ; owl:onProperty cp:relationMin ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:relationMax ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:numBins ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:positiveInteger ] ,
+        [ a owl:Restriction ; owl:onProperty cp:minEpisodesPerCell ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:positiveInteger ] ;
+    rdfs:label "Scene Relation Requirement"@en ;
+    rdfs:comment "A quantity of several objects, its range split into cells, and the minimum number of episodes per cell."@en .
+
+cp:PairDistanceRequirement a owl:Class ;
+    rdfs:subClassOf
+        cp:SceneRelationRequirement ,
+        [ a owl:Restriction ; owl:onProperty cp:firstObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+        [ a owl:Restriction ; owl:onProperty cp:secondObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ;
+    rdfs:label "Pair Distance Requirement"@en ;
+    cp:starGenFactor "object pose (joint)" ;
+    rdfs:comment "The distance (m, in the table plane) between two objects."@en .
+
+cp:ObstacleOffsetRequirement a owl:Class ;
+    rdfs:subClassOf
+        cp:SceneRelationRequirement ,
+        [ a owl:Restriction ; owl:onProperty cp:carriedObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+        [ a owl:Restriction ; owl:onProperty cp:goalObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ,
+        [ a owl:Restriction ; owl:onProperty cp:obstacleObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] ;
+    rdfs:label "Obstacle Offset Requirement"@en ;
+    cp:starGenFactor "object pose (joint)" ;
+    rdfs:comment "The signed distance (m) of an obstacle from the straight line between a carried object and its goal; positive on the left of the way."@en .
+
+# ---- Verification results -----------------------------------------------------
+
+cp:RelationCell a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:index ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:nonNegativeInteger ] ,
+        [ a owl:Restriction ; owl:onProperty cp:ofRequirement ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:SceneRelationRequirement ] ,
+        [ a owl:Restriction ; owl:onProperty cp:episodeCount ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:nonNegativeInteger ] ;
+    rdfs:label "Relation Cell"@en ;
+    rdfs:comment "One interval of a scene relation requirement with its bounds and the number of dataset episodes in it. Written by verify."@en .
+
+cp:RelationPlacement a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:ofRun ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:Run ] ,
+        [ a owl:Restriction ; owl:onProperty cp:ofRequirement ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:SceneRelationRequirement ] ,
+        [ a owl:Restriction ; owl:onProperty cp:covered ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:boolean ] ;
+    rdfs:label "Relation Placement"@en ;
+    rdfs:comment "The value of a relation at the start of a finished run and whether the dataset covers it."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( cp:PairDistanceRequirement cp:ObstacleOffsetRequirement ) .
+[] a owl:AllDisjointClasses ;
+    owl:members ( cp:SceneRelationRequirement cp:RelationCell cp:RelationPlacement
+                  cp:Dataset cp:Episode cp:Rollout cp:Run cp:TaskObject cp:Position cp:Finding ) .
+
+# ---- Properties ---------------------------------------------------------------
+
+cp:inRelationCell a owl:ObjectProperty ; rdfs:label "in relation cell"@en .
+
+cp:firstObject a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "first object"@en ; rdfs:comment "Scene name of an object."@en .
+cp:secondObject a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "second object"@en ; rdfs:comment "Scene name of an object."@en .
+cp:carriedObject a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "carried object"@en ; rdfs:comment "Scene name of the object that is carried."@en .
+cp:goalObject a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "goal object"@en ; rdfs:comment "Scene name of the object it is carried to."@en .
+cp:obstacleObject a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "obstacle object"@en ; rdfs:comment "Scene name of the object in the way."@en .
+cp:relationMin a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "relation minimum"@en .
+cp:relationMax a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "relation maximum"@en .
+cp:maximumOffset a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "maximum offset"@en ; rdfs:comment "Metres from the straight way; an object further away does not stand on it."@en .
+cp:relationValue a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "relation value"@en .
+cp:numBins a owl:DatatypeProperty ; rdfs:range xsd:positiveInteger ; rdfs:label "number of bins"@en .
+cp:cellRelationMin a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "cell relation minimum"@en .
+cp:cellRelationMax a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "cell relation maximum"@en .

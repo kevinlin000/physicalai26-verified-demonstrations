@@ -1,0 +1,15 @@
+# SHACL rules of the Trajectory Safety axis (rollout side; extends shapes/rollout.ttl).
+#
+# A rollout may break the rule: that is a result, counted in Python (safety.py), not
+# a malformed log. Only the facts themselves are checked here; that every run says
+# whether it reached the goal is checked when the log is read (__init__.py).
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+cp:RunTransportShape a sh:NodeShape ;
+    sh:targetClass cp:Transport ;
+    sh:property [ sh:path cp:minClearance ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A transport of the rollout needs exactly one clearance" ] ;
+    sh:property [ sh:path cp:maxTilt ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A transport of the rollout needs exactly one tilt" ] ;
+    sh:property [ sh:path cp:obstacleShift ; sh:datatype xsd:decimal ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "A transport of the rollout needs exactly one obstacle shift" ] .

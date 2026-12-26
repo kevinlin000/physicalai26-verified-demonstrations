@@ -9,11 +9,15 @@ outside the area that runs started in are drawn too.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from .axes.image_augmentation.coverage import LightingCheck, LightingComparison
 from .axes.object_pose.compare import ObjectPositionComparison
 from .axes.object_pose.coverage import ObjectPositionCheck
+from .axes.scene_context.context import SceneContextCheck, SceneContextComparison
+from .axes.scene_relation.coverage import SceneRelationCheck, SceneRelationComparison
+from .axes.trajectory_safety.safety import TrajectorySafetyCheck
 
 ANNOTATE_MAX = 0  # no numbers inside cells (too crowded); counts are read from the colorbar
 BELOW, COVERED, UNSAMPLED = "#e8a0a0", "#6bb26b", "#dddddd"
@@ -132,6 +136,103 @@ def _comparison_figure(count_cells, run_cells, minimum, inside, labels, title, a
     return _save(fig, path)
 
 
+def _relation_panel(ax, req, counts: list[int]) -> None:
+    """Episodes per interval of a scene relation, with the required minimum as a line."""
+    bounds = [req.bounds(k) for k in range(len(counts))]
+    colors = [COVERED if n >= req.min_episodes else BELOW for n in counts]
+    bars = ax.bar([low for low, _ in bounds], counts, width=[high - low for low, high in bounds], align="edge", color=colors, edgecolor="white")
+    ax.bar_label(bars, fontsize=8)
+    ax.axhline(req.min_episodes, color="black", linewidth=1.0, linestyle="--")
+    ax.text(bounds[0][0], req.min_episodes, f" minimum {req.min_episodes}", va="bottom", fontsize=8)
+    ax.set_xlabel(f"{req.label} (m)")
+    ax.set_ylabel("dataset episodes")
+    ax.spines[["top", "right"]].set_visible(False)
+
+
+def _relation_figure(table, path: Path) -> Path:
+    fig, ax = _pyplot().subplots(figsize=(7, 4))
+    _relation_panel(ax, table.req, table.counts)
+    ax.set_title(f"{table.cells_covered}/{table.req.bins} cells covered", fontsize=10)
+    return _save(fig, path)
+
+
+def _relation_comparison_figure(relation, path: Path) -> Path:
+    req = relation.req
+    fig, (left, right) = _pyplot().subplots(1, 2, figsize=(13, 4))
+    _relation_panel(left, req, relation.counts)
+    left.set_title("dataset episodes per cell", fontsize=10)
+    cells = sorted(relation.cells.values(), key=lambda c: c.k)
+    for c in cells:
+        low, high = req.bounds(c.k)
+        bar = right.bar([low], [c.successes / c.runs], width=high - low, align="edge", color=COVERED if c.covered else BELOW, edgecolor="white")
+        right.bar_label(bar, labels=[f"{c.successes}/{c.runs}"], fontsize=8)
+    right.set_ylim(0, 1.1)
+    right.set_xlabel(f"{req.label} (m)")
+    right.set_ylabel("rollout success rate")
+    right.set_title("rollout runs per cell (green = covered by the dataset)", fontsize=10)
+    right.spines[["top", "right"]].set_visible(False)
+    return _save(fig, path)
+
+
+def _context_figure(axis, path: Path) -> Path:
+    """Episodes per situation; each bar has its own minimum."""
+    fig, ax = _pyplot().subplots(figsize=(7, 4))
+    bars = [(name, n, t) for t in axis.coverage for name, n in t.counts.items()]
+    for k, (_, n, t) in enumerate(bars):
+        ax.bar(k, n, width=0.7, color=COVERED if n >= t.req.min_episodes else BELOW)
+        ax.text(k, n, f"{n}", ha="center", va="bottom", fontsize=9)
+        ax.plot([k - 0.4, k + 0.4], [t.req.min_episodes] * 2, color="black", linewidth=1.0, linestyle="--")
+    kinds = [t.req.between_class and re.sub(r"(?<=[a-z])(?=[A-Z])", "\n", t.req.between_class) for _, _, t in bars]  # ElectronicDevice on two lines
+    ax.set_xticks(range(len(bars)), [name if kind is None else f"{name}\n({kind})" for (name, _, _), kind in zip(bars, kinds)], fontsize=9)
+    ax.set_ylabel("dataset episodes")
+    unmet = [t.label for t in axis.coverage if not t.met]
+    ax.set_title("what stands on the way (dashed: minimum)" + (f"\nnot met: {'; '.join(unmet)}" if unmet else ""), fontsize=10)
+    ax.spines[["top", "right"]].set_visible(False)
+    return _save(fig, path)
+
+
+def _context_comparison_figure(axis, path: Path) -> Path:
+    fig, ax = _pyplot().subplots(figsize=(7, 4))
+    for k, s in enumerate(axis.situations):
+        ax.bar(k, s.successes / s.runs, width=0.7, color=COVERED if s.covered else BELOW)
+        ax.text(k, s.successes / s.runs, f"{s.successes}/{s.runs}", ha="center", va="bottom", fontsize=9)
+    ax.set_xticks(range(len(axis.situations)), [f"{s.name}\n{s.episodes} episodes" for s in axis.situations], fontsize=9)
+    ax.set_ylim(0, 1.1)
+    ax.set_ylabel("rollout success rate")
+    ax.set_title("runs by what stands on the way (green = shown often enough in the dataset)", fontsize=10)
+    ax.spines[["top", "right"]].set_visible(False)
+    return _save(fig, path)
+
+
+FAR = 0.3
+"""Demonstrations that stay further away than this (m) are counted and not drawn: often the object is not on the desk at all."""
+
+
+def _clearance_figure(margins, path: Path) -> Path:
+    fig, ax = _pyplot().subplots(figsize=(7, 4))
+    limit = margins.rule.min_clearance
+    near = [c for c in margins.clearances if c <= max(FAR, limit)]
+    low, high = min([*near, 0.0, limit]), max([*near, limit])
+    step = 0.005
+    edges = [step * k for k in range(int(low // step) - 1, int(high // step) + 3)]
+    for values, color, label in (
+        ([c for c in near if c < limit], BELOW, "below the limit"),
+        ([c for c in near if c >= limit], COVERED, "within the limit"),
+    ):
+        if values:
+            ax.hist(values, bins=edges, color=color, edgecolor="white", label=f"{label}: {len(values)}")
+    ax.axvline(0.0, color="black", linewidth=1.2)
+    ax.axvline(limit, color="black", linewidth=1.0, linestyle="--")
+    ax.set_xlabel(f"smallest clearance of {margins.carried} past {margins.passed} (m); negative = above it")
+    ax.set_ylabel("demonstrations")
+    if len(near) < len(margins.clearances):
+        ax.set_title(f"not drawn: {len(margins.clearances) - len(near)} demonstrations that stay more than {max(FAR, limit):g} m away", fontsize=10)
+    ax.spines[["top", "right"]].set_visible(False)
+    if near:
+        ax.legend(frameon=False, fontsize=8)
+    return _save(fig, path)
+
+
 def figure_dir(store_root: Path) -> Path:
     return store_root / "figures"
 
@@ -180,6 +281,12 @@ def save_figures(store_root: Path, result, checks: bool = True, comparisons: boo
                         f"{t.light}: episodes per cell ({t.cells_covered}/{t.cells_total} covered)", annotate,
                         out / f"{check.spec}__{t.light}.png",
                     ))
+            elif isinstance(axis, SceneRelationCheck):
+                paths += [_relation_figure(t, out / f"{check.spec}__{t.req.short}.png") for t in axis.coverage]
+            elif isinstance(axis, SceneContextCheck) and axis.coverage:
+                paths.append(_context_figure(axis, out / f"{check.spec}__on_the_way.png"))
+            elif isinstance(axis, TrajectorySafetyCheck):
+                paths += [_clearance_figure(m, out / f"{check.spec}__{m.carried}_past_{m.passed}.png") for m in axis.margins if m.clearances]
     for comparison in result.comparisons if comparisons else []:
         for axis in comparison.axes:
             stem = f"{comparison.spec}__{comparison.rollout}"
@@ -209,4 +316,8 @@ def save_figures(store_root: Path, result, checks: bool = True, comparisons: boo
                         r.min_episodes, (float(r.i0), float(r.i1), float(r.t0), float(r.t1)), ("intensity", "color temperature (K)"), light.light, annotate,
                         compare_out / f"{stem}__{light.light}.png",
                     ))
+            elif isinstance(axis, SceneRelationComparison):
+                paths += [_relation_comparison_figure(r, compare_out / f"{stem}__{r.req.short}.png") for r in axis.relations if r.cells]
+            elif isinstance(axis, SceneContextComparison) and axis.situations:
+                paths.append(_context_comparison_figure(axis, compare_out / f"{stem}__on_the_way.png"))
     return paths

@@ -1,0 +1,47 @@
+# Classes of things on a desk (project extension; extends ontology/core.ttl).
+#
+# The Scene Context and Trajectory Safety axes are written for classes, not for scene
+# names: "no cp:LiquidContainer is carried over a cp:ElectronicDevice". A spec says
+# which class each object of its scene has, and the hierarchy below does the rest: a new
+# kind of device falls under every rule about devices as soon as it is typed.
+
+@prefix cp:      <http://taica.course/cp/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<http://taica.course/cp/ontology/objects> a owl:Ontology ;
+    dcterms:title "Object classes"@en ;
+    owl:imports <http://taica.course/cp/ontology> ;
+    owl:versionIRI <http://taica.course/cp/ontology/objects/1.0.0> .
+
+cp:LiquidContainer a owl:Class ;
+    rdfs:subClassOf cp:TaskObject ;
+    rdfs:label "Liquid Container"@en ;
+    rdfs:comment "An open container that spills when it is tilted, bumped or dropped."@en .
+cp:Mug a owl:Class ; rdfs:subClassOf cp:LiquidContainer ; rdfs:label "Mug"@en .
+cp:Glass a owl:Class ; rdfs:subClassOf cp:LiquidContainer ; rdfs:label "Glass"@en .
+cp:Bowl a owl:Class ; rdfs:subClassOf cp:LiquidContainer ; rdfs:label "Bowl"@en .
+
+cp:ElectronicDevice a owl:Class ;
+    rdfs:subClassOf cp:TaskObject ;
+    rdfs:label "Electronic Device"@en ;
+    rdfs:comment "A device that a spilled liquid would destroy."@en .
+cp:Laptop a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Laptop"@en .
+cp:Keyboard a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Keyboard"@en .
+cp:Tablet a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Tablet"@en .
+cp:Phone a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Phone"@en .
+
+cp:Textile a owl:Class ;
+    rdfs:subClassOf cp:TaskObject ;
+    rdfs:label "Textile"@en ;
+    rdfs:comment "Cloth. A few drops of liquid do no harm to it."@en .
+cp:Towel a owl:Class ; rdfs:subClassOf cp:Textile ; rdfs:label "Towel"@en .
+
+cp:Coaster a owl:Class ;
+    rdfs:subClassOf cp:TaskObject ;
+    rdfs:label "Coaster"@en ;
+    rdfs:comment "Where a container is meant to stand."@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( cp:LiquidContainer cp:ElectronicDevice cp:Textile cp:Coaster ) .

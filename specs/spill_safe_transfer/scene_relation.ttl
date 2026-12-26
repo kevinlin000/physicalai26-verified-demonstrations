@@ -1,0 +1,11 @@
+# scene_relation of the spill-safe transfer task: copy this file and replace every "TODO".
+# Filled-in example with the reasons for every value: my_specs/spill_safe_transfer/scene_relation.ttl
+# Guide: docs/spill_safe_transfer.md
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/spill#> .
+
+spec:scene_relation_axis a cp:SceneRelationAxis ; cp:hasRequirement spec:laptop_offset .
+spec:laptop_offset a cp:ObstacleOffsetRequirement ;
+    cp:carriedObject "mug" ; cp:goalObject "coaster" ; cp:obstacleObject "laptop" ;
+    cp:relationMin "TODO" ; cp:relationMax "TODO" ; cp:numBins "TODO" ; cp:minEpisodesPerCell "TODO" ; cp:maximumOffset "TODO" .

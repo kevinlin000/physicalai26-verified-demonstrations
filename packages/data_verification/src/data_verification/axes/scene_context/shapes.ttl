@@ -1,0 +1,32 @@
+# SHACL rules of the Scene Context axis (dataset side; extends shapes/dataset.ttl).
+#
+# The rule itself (episodes per situation) is counted in Python (context.py) and
+# reported as Violation findings.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+cp:SceneContextAxisShape a sh:NodeShape ;
+    sh:targetClass cp:SceneContextAxis ;
+    sh:property [
+        sh:path cp:hasRequirement ; sh:class cp:WayRequirement ; sh:minCount 1 ;
+        sh:message "A Scene Context axis needs cp:BlockedWayRequirement or cp:FreeWayRequirement requirements" ;
+    ] .
+
+cp:WayRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:WayRequirement ;
+    sh:property [ sh:path cp:carriedObject ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:goalObject ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:minEpisodes ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:hasTaskObject ; sh:class cp:TaskObject ; sh:minCount 1 ] .
+
+cp:BlockedWayRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:BlockedWayRequirement ;
+    sh:property [ sh:path cp:betweenClass ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:maximumOffset ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:minKinds ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+cp:FreeWayRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:FreeWayRequirement ;
+    sh:property [ sh:path cp:minimumOffset ; sh:minCount 1 ; sh:maxCount 1 ] .

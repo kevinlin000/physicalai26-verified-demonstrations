@@ -12,12 +12,22 @@ from rdflib import URIRef
 from .axes.image_augmentation import ImageAugmentationVerifier
 from .axes.object_property import ObjectPropertyVerifier
 from .axes.object_pose import ObjectPoseVerifier
+from .axes.scene_context import SceneContextVerifier
+from .axes.scene_relation import SceneRelationVerifier
+from .axes.trajectory_safety import TrajectorySafetyVerifier
 from .verifier import Verifier
+
+PROVIDED_AXES = ("object_pose", "image_augmentation", "object_property")
+"""The axes of the course repository; ``specs/<task>/`` has a template for each of them."""
 
 VERIFIERS: list[Verifier] = [
     ObjectPoseVerifier(),
     ImageAugmentationVerifier(),
     ObjectPropertyVerifier(),
+    # Project extensions (docs/project_axes.md)
+    SceneRelationVerifier(),
+    SceneContextVerifier(),
+    TrajectorySafetyVerifier(),
 ]
 
 

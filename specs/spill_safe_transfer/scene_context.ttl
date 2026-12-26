@@ -1,0 +1,29 @@
+# scene_context of the spill-safe transfer task: copy this file and replace every "TODO".
+# Filled-in example with the reasons for every value: my_specs/spill_safe_transfer/scene_context.ttl
+# Guide: docs/spill_safe_transfer.md
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/spill#> .
+
+spec:scene_context_axis a cp:SceneContextAxis ;
+    cp:hasRequirement spec:device_on_the_way , spec:textile_on_the_way , spec:way_free .
+
+spec:device_on_the_way a cp:BlockedWayRequirement ;
+    cp:carriedObject "mug" ; cp:goalObject "coaster" ; cp:maximumOffset "TODO" ;
+    cp:betweenClass cp:ElectronicDevice ; cp:minKinds "TODO" ; cp:minEpisodes "TODO" ;
+    cp:hasTaskObject spec:laptop , spec:keyboard , spec:tablet , spec:towel .
+
+spec:textile_on_the_way a cp:BlockedWayRequirement ;
+    cp:carriedObject "mug" ; cp:goalObject "coaster" ; cp:maximumOffset "TODO" ;
+    cp:betweenClass cp:Textile ; cp:minKinds "TODO" ; cp:minEpisodes "TODO" ;
+    cp:hasTaskObject spec:laptop , spec:keyboard , spec:tablet , spec:towel .
+
+spec:way_free a cp:FreeWayRequirement ;
+    cp:carriedObject "mug" ; cp:goalObject "coaster" ; cp:minimumOffset "TODO" ; cp:minEpisodes "TODO" ;
+    cp:hasTaskObject spec:laptop , spec:keyboard , spec:tablet , spec:towel .
+
+# What the objects are. The tablet appears only in an evaluation.
+spec:laptop a cp:Laptop ; cp:name "laptop" .
+spec:keyboard a cp:Keyboard ; cp:name "keyboard" .
+spec:tablet a cp:Tablet ; cp:name "tablet" .
+spec:towel a cp:Towel ; cp:name "towel" .
