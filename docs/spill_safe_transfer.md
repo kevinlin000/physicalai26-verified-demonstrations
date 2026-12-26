@@ -80,7 +80,8 @@ start,
    reaches 2.7 cm further out than the base;
 2. the mug was tilted by at most 35°. The coffee of a resting mug would reach the
    rim at 36.7° (`Mug.spill_angle`);
-3. no corner of the device's footprint moved by more than 5 mm.
+3. no corner of the device's footprint moved by more than 5 mm from its place after the first five steps. In these
+   steps the objects settle on the desk (`SETTLE_STEPS`), which is not counted as a push.
 
 `TransferMonitor` (`mdp.py`) checks this at 60 Hz. An episode ends as a
 **failure** when the mug is delivered but the rule was broken

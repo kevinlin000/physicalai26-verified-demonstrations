@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import statistics
 import sys
 from itertools import combinations
@@ -176,6 +177,10 @@ def collect(root: Path) -> dict[str, object]:
         compared = out / "compare" / f"{name}.json"
         if compared.is_file():
             add(name, of_compare(compared))
+    shifts = [item["obstacle_shift"] for name, log in logs.items() if name.startswith("act_desk_") for record in log[1].values()
+              for item in record["factors"].get("transport", {}).get("mug", {}).values()]
+    if shifts:
+        numbers["desk.max_shift_mm"] = f"{math.ceil(1e4 * max(shifts)) / 10:.1f}"  # rounded up: "not more than"
     for (a, log_a), (b, log_b) in combinations(logs.items(), 2):
         rules = [(log[0].get("request") or {}).get("task_sha256") for log in (log_a, log_b)]
         if any(log_a[0].get(k) != log_b[0].get(k) for k in ("eval_file", "eval_sha256", "seed")) or log_a[1].keys() != log_b[1].keys() or (None not in rules and rules[0] != rules[1]):
@@ -200,7 +205,9 @@ def collect(root: Path) -> dict[str, object]:
             tablet, towel = rows.get(f"{policy}__tablet"), rows.get(f"{policy}__towel")
             if tablet and towel:
                 numbers[f"{policy}.both.starts"] = len(tablet.keys() & towel.keys())
-                numbers[f"{policy}.both.done"] = sum(tablet[k]["status"] == "succeeded" and towel[k]["class"] == "straight" for k in tablet.keys() & towel.keys())
+                both = [k for k in tablet.keys() & towel.keys() if tablet[k]["status"] == "succeeded" and towel[k]["class"] == "straight"]
+                numbers[f"{policy}.both.done"] = len(both)
+                numbers[f"{policy}.both.delivered"] = sum(towel[k]["status"] == "succeeded" for k in both)
     return numbers | derived(numbers)
 
 

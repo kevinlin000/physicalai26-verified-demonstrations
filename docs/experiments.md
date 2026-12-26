@@ -112,8 +112,9 @@ The starts of a rollout depend only on the seed and the number of the episode
 (`rollout.py`), not on the policy. All policies face the same episodes and are compared in pairs with
 `tools/compare_policies.py`, which first checks that the starts really are the same: places, directions, light and
 instruction (exact McNemar test, Wilson intervals). No recording uses the starts of seed 42.
-Results on them led to an action twice, both times for the desk: the number of actions per prediction was looked at
-again and then chosen on seed 7 (section 5), and `desk_v4` was recorded for the tablet that `desk_v3` does not contain.
+Results on them led to an action three times: the misses of the first cup policy, seen there and on seed 7, led to the training without
+dropout; the number of actions per prediction for the desk was looked at again and then chosen on seed 7 (section 5); and `desk_v4` was
+recorded for the tablet that `desk_v3` does not contain.
 
 `eval/cup_stacking_default_eval.py` is a control for the policy of `cup_v0`: the provided evaluation in the ranges in
 which that dataset was recorded.
@@ -122,7 +123,7 @@ which that dataset was recorded.
 
 ACT with LeRobot's default architecture, chunks of 100 actions, batch size 8, learning
 rate 1e-5, seed 1000, mixed precision; 60,000 steps for cup stacking and 100,000 for the desk,
-whose episodes are longer. Dataset versions are compared under one configuration.
+whose episodes are longer. Dataset versions are compared under one configuration, but not always in one precision:
 `train_policy.py` picks the precision that the card supports: fp16 on a T4, bf16 on an L4.
 Our policies of `cup_v1`, `cup_v2` and `desk_v3` were trained in fp16, those of `cup_v0`, `desk_v1`,
 `desk_v2` and `desk_v4` in bf16, that of `desk_v0` in fp16 up to step 40,000 and in bf16 after it. The
@@ -149,13 +150,22 @@ three policies of the second round use the same number (50).
 
 The Advanced level started with the same 50 and changed to 100. The first evaluation of
 `act_desk_v3` (seed 42, 50 actions) failed mostly in one way: the mug was carried to the
-coaster and never lowered. The demonstrations stop above the coaster for about 100 steps. The
-images of that stop look alike, and in a prediction made at its beginning the first 50 actions
-hardly go down, so a policy that predicts again every 50 steps starts the stop again and again.
+coaster and never lowered. In the demonstrations the raised mug is within 3 cm of the coaster's centre for about
+100 steps (`tools/dwell_analysis.py`). A likely reason, which was not tested: a policy that predicts again every 50 steps
+starts this phase again and again.
 On ten starts of the validation seed 7 the same policy delivered in 0 of 10 rollouts with 50 actions
 and in 10 of 10 with 100. All desk policies are therefore evaluated with 100. This was decided
 after the results of seed 42 with 50 actions had been seen; they are kept under the names
-`act_desk_v3__<scene>_h50`, and both are reported.
+`act_desk_v3__<scene>_h50`, and both are reported. These runs are not part of a plan; they were started by hand:
+
+```bash
+P=outputs/policies/act_desk_v3
+python scripts/experiments/evaluate_policy.py --name act_desk_v3__laptop_h50 --task eval/spill_safe_transfer_eval.py --checkpoint $P --episodes 50 --action_horizon 50
+python scripts/experiments/evaluate_policy.py --name act_desk_v3__diag_s7_h50 --task eval/spill_safe_transfer_eval.py --checkpoint $P --episodes 10 --seed 7 --action_horizon 50
+python scripts/experiments/evaluate_policy.py --name act_desk_v3__diag_s7_h100 --task eval/spill_safe_transfer_eval.py --checkpoint $P --episodes 10 --seed 7 --action_horizon 100
+```
+
+The other `_h50` runs use the evaluation files of their scenes (25 episodes, 50 for the tablet).
 
 Measured on a T4: 0.53 s per step in full precision, 0.28 s in mixed precision, and
 0.50 s in mixed precision with batch size 16, so a larger batch saves nothing.

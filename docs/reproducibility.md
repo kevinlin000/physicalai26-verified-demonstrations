@@ -21,12 +21,19 @@ L4 (24 GB), 8 CPU cores and 50 GB of memory; `policy.json` names the GPU of ever
 |---|---|---|
 | 1. install | see Getting Started | `python -m pytest tests` passes in the general environment |
 | 2. look | `python scripts/experiments/run_plan.py configs/plans/smoke.json`, then `python tools/check_desk_smoke.py` | "everything as expected"; about half an hour |
-| 3. Entry | `python scripts/experiments/run_plan.py configs/plans/entry.json`, then the same with `entry_2.json` | `stores/<dataset>/verify.txt`, `outputs/rollout/*.jsonl` |
-| 4. Advanced | `python scripts/experiments/run_plan.py configs/plans/advanced.json` | the same |
+| 3. Entry | `python scripts/experiments/run_plan.py configs/plans/entry.json`, then the same with `entry_2.json` | `stores/<dataset>/verify.txt`, `outputs/rollout/*.jsonl`. The first plan also trains `act_cup_v0` and `act_cup_v1` with dropout, which we left out and do not report |
+| 4. Advanced | `python scripts/experiments/run_plan.py configs/plans/advanced.json` | the same. The runs with 50 actions and on seed 7 are extra commands: [Experiments](experiments.md) §5 |
 | 5. state | `... run_plan.py <plan> --status` | every line starts with `ok` |
 
 Without the simulator, steps 3 and 4 can be checked from the published datasets and checkpoints: `store.py ingest`
-and `verify` need only a dataset, `store.py compare` and the tools in `tools/` only the logs and traces.
+and `verify` need only a dataset. What the other results need:
+
+| Result | Needed |
+|---|---|
+| successes, deliveries, intervals, paired tests | the logs in `results/rollout/` |
+| rollouts inside the coverage, map of gaps and successes | the logs and the dataset (its store) |
+| ways of the mug, "carried straight", kinds of failure | the trajectories of the rollouts, which are too large to publish; `results/analysis/` holds what was computed from them |
+| `tools/replay_policy.py`, `tools/dwell_analysis.py` | the images or frames of a dataset, and for the first a checkpoint |
 
 ## 3. Checklist
 
@@ -37,12 +44,12 @@ and `verify` need only a dataset, `store.py compare` and the tools in `tools/` o
 | Is it known which recordings are in a dataset? | `configs/plans/*.json` (`from`) and `meta/chunks.json` in the dataset |
 | Are failed attempts counted? | `outputs/attempts/*.jsonl`: every attempt with its start, its end and the verdict of the evaluation rule |
 | Are all random seeds listed? | [Experiments](experiments.md) §4 |
-| Are data for training, choosing and reporting apart? | recording seeds 1000 and up, validation seed 7, reported evaluations seed 42; nothing is chosen on seed 42 |
+| Are data for training, choosing and reporting apart? | recording seeds 1000 and up, validation seed 7, reported evaluations seed 42. Candidate settings were compared on seed 7 only; three decisions were prompted by results on seed 42 (§4) |
 | Are the training settings listed? | `configs/training/*.json`; the settings actually used are in `train_config.json` of every checkpoint |
 | Does a result say what it was made from? | the rollout log holds the hashes of evaluation file and checkpoint, the policy the fingerprint of its dataset |
 | How many episodes, and how sure is a rate? | 25 to 100 per evaluation, 95 % Wilson intervals |
 | How are two policies compared? | on the same episodes, exact McNemar test (`tools/compare_policies.py`) |
-| Can every number of the report be computed again? | by the tools listed in [Experiments](experiments.md) §6 from the logs |
+| Can every number of the report be computed again? | by the tools listed in [Experiments](experiments.md) §6; section 2 says which inputs each result needs |
 | Are the verification specs justified? | every number has its reason in the comments of `my_specs/**/*.ttl` |
 | Is the code tested? | `tests/test_project_axes.py`, `test_project_extensions.py`, `test_spill_safe_rules.py`, in addition to the course's tests |
 
@@ -58,6 +65,20 @@ and `verify` need only a dataset, `store.py compare` and the tools in `tools/` o
 training. Two kinds of GPU were used in different precision ([Experiments](experiments.md) §5); set `"mixed_precision"` in `configs/training/*.json` to
 avoid that. Results on seed 42 influenced three decisions: training without dropout, 100 instead of 50 executed actions for the desk (then chosen
 on seed 7), and the recording of `desk_v4`. The *p* values are not corrected for the number of comparisons.
+
+**Versions of the simulator code.** Every log names the hash of the simulator code that made it (`code_sha256`, or `code_versions` if parts of an evaluation were made
+with different ones). First five characters:
+
+| Version | Logs |
+|---|---|
+| `3512e` (this repository) | seed 42: all of `act_desk_v1`, `act_desk_v2` and `act_desk_v4`, the keyboard of `act_desk_v3`, `act_cup_v0_nodrop__default` |
+| `7d59a` | seed 42: all of `act_desk_v0`, the other scenes of `act_desk_v3`, `act_cup_v0_nodrop__official`, `act_cup_v1_nodrop__official`, rollouts 25 to 99 of `act_cup_v2_nodrop__official`; seed 7: `act_desk_v3__diag_*` |
+| `f62de` | rollouts 0 to 24 of `act_cup_v2_nodrop__official`; seed 7: `act_cup_v2_nodrop__validation_h25` |
+| `24a17` | seed 7: the other validations of the cups |
+| not recorded | the first evaluation and the first validation of `act_cup_v2` |
+
+We rebuilt the first three. `7d59a` lacks the scene in which the tablet is recorded and some comments; `f62de` also measures the shift of a device
+in another way. In all evaluations of the desk no device moved by more than 0.3 mm after it had settled (allowed: 5 mm), so no result depends on that. We did not rebuild `24a17`.
 
 To measure repeatability on your own machine, evaluate one policy twice under two names and compare the two logs:
 
