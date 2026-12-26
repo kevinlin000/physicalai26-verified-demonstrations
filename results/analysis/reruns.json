@@ -1,0 +1,27 @@
+{
+ "total": {
+  "episodes": 50,
+  "same_starts": 50,
+  "same_outcomes": 50,
+  "clearance_mm": 20,
+  "tilt_deg": 1.1
+ },
+ "pairs": [
+  {
+   "evaluation": "act_desk_v2__aside",
+   "episodes": 25,
+   "same_starts": 25,
+   "same_outcomes": 25,
+   "clearance_mm": 20,
+   "tilt_deg": 0.9
+  },
+  {
+   "evaluation": "act_desk_v2__free",
+   "episodes": 25,
+   "same_starts": 25,
+   "same_outcomes": 25,
+   "clearance_mm": 13,
+   "tilt_deg": 1.1
+  }
+ ]
+}

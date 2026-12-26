@@ -1,0 +1,80 @@
+Store   : stores/cup_v2
+Spec    : image_augmentation  (my_specs/cup_stacking/image_augmentation.ttl)
+Episodes: 184
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K  covered 16/16 cells (>= 3 each)
+
+WARNING   Episode 100: light 'rect_light' at intensity 2322.353027, 4401.363281 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 105: light 'rect_light' at intensity 8055.062988, 4720.174316 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 109: light 'rect_light' at intensity 2323.025391, 4995.3125 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 10: light 'rect_light' at intensity 2412.27832, 3122.232178 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 110: light 'rect_light' at intensity 2536.304443, 2941.292725 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 112: light 'rect_light' at intensity 8100.479492, 5877.77832 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 114: light 'rect_light' at intensity 6383.63623, 6521.436035 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 116: light 'rect_light' at intensity 2449.53833, 5511.935547 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 119: light 'rect_light' at intensity 8155.904785, 5191.25 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+WARNING   Episode 122: light 'rect_light' at intensity 2325.108398, 6545.987793 K is outside the required ranges; it does not count toward coverage  [cup_v2]
+          ... and 11 more WARNING lines (all of them are in findings/*.ttl in the store)
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/cup_v2
+Spec    : object_pose  (my_specs/cup_stacking/object_pose.ttl)
+Episodes: 184
+
+[blue_cup] x=8.800..9.000  y=6.380..6.580  covered 16/16 cells (>= 3 each)
+
+[pink_cup] x=9.000..9.200  y=6.380..6.580  covered 16/16 cells (>= 3 each)
+
+WARNING   Episode 0: initial position of 'pink_cup' at (9.232798, 6.58958) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 102: initial position of 'blue_cup' at (8.784861, 6.515507) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 106: initial position of 'blue_cup' at (9.015597, 6.505026) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 106: initial position of 'pink_cup' at (9.061316, 6.373775) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 107: initial position of 'pink_cup' at (9.176165, 6.60553) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 108: initial position of 'blue_cup' at (8.799314, 6.509372) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 109: initial position of 'blue_cup' at (9.013326, 6.57835) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 109: initial position of 'pink_cup' at (9.201398, 6.547624) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 10: initial position of 'pink_cup' at (9.047074, 6.598062) is outside the required area; it does not count toward coverage  [cup_v2]
+WARNING   Episode 110: initial position of 'blue_cup' at (8.795168, 6.356478) is outside the required area; it does not count toward coverage  [cup_v2]
+          ... and 133 more WARNING lines (all of them are in findings/*.ttl in the store)
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/cup_v2
+Spec    : object_property  (my_specs/cup_stacking/object_property.ttl)
+Episodes: 184
+
+[blue_cup] 2/2 references seen (episodes >= needed); color (0.255, 0.412, 0.882)
+  "blue cup" (name)              124 / 20  
+  "blue object" (color)           60 / 20  
+
+[pink_cup] 2/2 references seen (episodes >= needed); color (1, 0.078, 0.576)
+  "pink cup" (name)              124 / 20  
+  "pink object" (color)           60 / 20  
+
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/cup_v2
+Spec    : scene_relation  (my_specs/cup_stacking/scene_relation.ttl)
+Episodes: 184
+
+[distance blue_cup - pink_cup] 0.11..0.41 m  covered 5/5 cells (>= 10 each)
+  episodes per cell: 0.11..0.17: 41  0.17..0.23: 40  0.23..0.29: 47  0.29..0.35: 34  0.35..0.41: 18
+  4 episode(s) outside the range
+
+
+RESULT: coverage spec met
+
+Findings written to stores/cup_v2/findings/
+Figures written to stores/cup_v2/figures/ (4):
+  stores/cup_v2/figures/image_augmentation__rect_light.png
+  stores/cup_v2/figures/object_pose__blue_cup.png
+  stores/cup_v2/figures/object_pose__pink_cup.png
+  stores/cup_v2/figures/scene_relation__distance_blue_cup_pink_cup.png

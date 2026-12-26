@@ -1,0 +1,7 @@
+{
+ "policy": "act_desk_v3",
+ "dataset": "desk_v3",
+ "steps": 100000,
+ "seconds": 45202,
+ "gpu": "Tesla T4"
+}

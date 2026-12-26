@@ -1,0 +1,598 @@
+{
+ "act_cup_v0_nodrop__official": {
+  "all axes": {
+   "covered": {
+    "runs": 0,
+    "successes": 0
+   },
+   "gap": {
+    "runs": 100,
+    "successes": 0
+   },
+   "p": null
+  },
+  "blue_cup": {
+   "covered": {
+    "runs": 31,
+    "successes": 0
+   },
+   "gap": {
+    "runs": 69,
+    "successes": 0
+   },
+   "p": 1.0,
+   "cells": 16,
+   "filled": 6,
+   "same runs": {
+    "act_cup_v1_nodrop__official": {
+     "gap_successes": 44
+    },
+    "act_cup_v2_nodrop__official": {
+     "gap_successes": 62
+    }
+   },
+   "failing_cells": 16,
+   "failing": [
+    {
+     "i": 0,
+     "j": 0,
+     "episodes": 0,
+     "runs": 10,
+     "failed": 10
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "episodes": 0,
+     "runs": 10,
+     "failed": 10
+    },
+    {
+     "i": 0,
+     "j": 3,
+     "episodes": 0,
+     "runs": 9,
+     "failed": 9
+    },
+    {
+     "i": 1,
+     "j": 3,
+     "episodes": 0,
+     "runs": 9,
+     "failed": 9
+    },
+    {
+     "i": 3,
+     "j": 1,
+     "episodes": 4,
+     "runs": 8,
+     "failed": 8
+    },
+    {
+     "i": 0,
+     "j": 2,
+     "episodes": 0,
+     "runs": 8,
+     "failed": 8
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "episodes": 0,
+     "runs": 7,
+     "failed": 7
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "episodes": 0,
+     "runs": 6,
+     "failed": 6
+    },
+    {
+     "i": 3,
+     "j": 3,
+     "episodes": 35,
+     "runs": 6,
+     "failed": 6
+    },
+    {
+     "i": 2,
+     "j": 1,
+     "episodes": 6,
+     "runs": 5,
+     "failed": 5
+    },
+    {
+     "i": 1,
+     "j": 2,
+     "episodes": 0,
+     "runs": 5,
+     "failed": 5
+    },
+    {
+     "i": 2,
+     "j": 2,
+     "episodes": 33,
+     "runs": 5,
+     "failed": 5
+    },
+    {
+     "i": 2,
+     "j": 3,
+     "episodes": 12,
+     "runs": 5,
+     "failed": 5
+    },
+    {
+     "i": 3,
+     "j": 0,
+     "episodes": 0,
+     "runs": 3,
+     "failed": 3
+    },
+    {
+     "i": 2,
+     "j": 0,
+     "episodes": 0,
+     "runs": 2,
+     "failed": 2
+    },
+    {
+     "i": 3,
+     "j": 2,
+     "episodes": 48,
+     "runs": 2,
+     "failed": 2
+    }
+   ]
+  },
+  "pink_cup": {
+   "covered": {
+    "runs": 14,
+    "successes": 0
+   },
+   "gap": {
+    "runs": 86,
+    "successes": 0
+   },
+   "p": 1.0,
+   "cells": 16,
+   "filled": 3,
+   "same runs": {
+    "act_cup_v1_nodrop__official": {
+     "gap_successes": 58
+    },
+    "act_cup_v2_nodrop__official": {
+     "gap_successes": 80
+    }
+   },
+   "failing_cells": 16,
+   "failing": [
+    {
+     "i": 1,
+     "j": 0,
+     "episodes": 0,
+     "runs": 12,
+     "failed": 12
+    },
+    {
+     "i": 2,
+     "j": 0,
+     "episodes": 0,
+     "runs": 10,
+     "failed": 10
+    },
+    {
+     "i": 1,
+     "j": 2,
+     "episodes": 1,
+     "runs": 10,
+     "failed": 10
+    },
+    {
+     "i": 2,
+     "j": 2,
+     "episodes": 6,
+     "runs": 8,
+     "failed": 8
+    },
+    {
+     "i": 0,
+     "j": 3,
+     "episodes": 0,
+     "runs": 8,
+     "failed": 8
+    },
+    {
+     "i": 0,
+     "j": 0,
+     "episodes": 0,
+     "runs": 7,
+     "failed": 7
+    },
+    {
+     "i": 3,
+     "j": 2,
+     "episodes": 0,
+     "runs": 7,
+     "failed": 7
+    },
+    {
+     "i": 1,
+     "j": 3,
+     "episodes": 0,
+     "runs": 7,
+     "failed": 7
+    },
+    {
+     "i": 3,
+     "j": 3,
+     "episodes": 0,
+     "runs": 6,
+     "failed": 6
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "episodes": 0,
+     "runs": 5,
+     "failed": 5
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "episodes": 25,
+     "runs": 5,
+     "failed": 5
+    },
+    {
+     "i": 0,
+     "j": 2,
+     "episodes": 0,
+     "runs": 5,
+     "failed": 5
+    },
+    {
+     "i": 2,
+     "j": 3,
+     "episodes": 0,
+     "runs": 4,
+     "failed": 4
+    },
+    {
+     "i": 3,
+     "j": 1,
+     "episodes": 0,
+     "runs": 3,
+     "failed": 3
+    },
+    {
+     "i": 3,
+     "j": 0,
+     "episodes": 0,
+     "runs": 2,
+     "failed": 2
+    },
+    {
+     "i": 2,
+     "j": 1,
+     "episodes": 110,
+     "runs": 1,
+     "failed": 1
+    }
+   ]
+  }
+ },
+ "act_cup_v1_nodrop__official": {
+  "all axes": {
+   "covered": {
+    "runs": 29,
+    "successes": 27
+   },
+   "gap": {
+    "runs": 71,
+    "successes": 42
+   },
+   "p": 0.0006858459769526351
+  },
+  "blue_cup": {
+   "covered": {
+    "runs": 60,
+    "successes": 58
+   },
+   "gap": {
+    "runs": 40,
+    "successes": 11
+   },
+   "p": 6.246580041931824e-14,
+   "cells": 16,
+   "filled": 10,
+   "same runs": {
+    "act_cup_v0_nodrop__official": {
+     "gap_successes": 0
+    },
+    "act_cup_v2_nodrop__official": {
+     "gap_successes": 37
+    }
+   },
+   "failing_cells": 6,
+   "failing": [
+    {
+     "i": 0,
+     "j": 3,
+     "episodes": 0,
+     "runs": 9,
+     "failed": 9
+    },
+    {
+     "i": 1,
+     "j": 3,
+     "episodes": 1,
+     "runs": 9,
+     "failed": 9
+    },
+    {
+     "i": 0,
+     "j": 2,
+     "episodes": 2,
+     "runs": 8,
+     "failed": 7
+    },
+    {
+     "i": 2,
+     "j": 3,
+     "episodes": 1,
+     "runs": 5,
+     "failed": 4
+    },
+    {
+     "i": 3,
+     "j": 1,
+     "episodes": 6,
+     "runs": 8,
+     "failed": 1
+    },
+    {
+     "i": 3,
+     "j": 3,
+     "episodes": 3,
+     "runs": 6,
+     "failed": 1
+    }
+   ]
+  },
+  "pink_cup": {
+   "covered": {
+    "runs": 63,
+    "successes": 43
+   },
+   "gap": {
+    "runs": 37,
+    "successes": 26
+   },
+   "p": 1.0,
+   "cells": 16,
+   "filled": 10,
+   "same runs": {
+    "act_cup_v0_nodrop__official": {
+     "gap_successes": 0
+    },
+    "act_cup_v2_nodrop__official": {
+     "gap_successes": 34
+    }
+   },
+   "failing_cells": 14,
+   "failing": [
+    {
+     "i": 1,
+     "j": 2,
+     "episodes": 4,
+     "runs": 10,
+     "failed": 5
+    },
+    {
+     "i": 0,
+     "j": 0,
+     "episodes": 3,
+     "runs": 7,
+     "failed": 3
+    },
+    {
+     "i": 2,
+     "j": 0,
+     "episodes": 6,
+     "runs": 10,
+     "failed": 3
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "episodes": 1,
+     "runs": 5,
+     "failed": 3
+    },
+    {
+     "i": 0,
+     "j": 3,
+     "episodes": 2,
+     "runs": 8,
+     "failed": 3
+    },
+    {
+     "i": 1,
+     "j": 3,
+     "episodes": 8,
+     "runs": 7,
+     "failed": 3
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "episodes": 4,
+     "runs": 12,
+     "failed": 2
+    },
+    {
+     "i": 3,
+     "j": 2,
+     "episodes": 4,
+     "runs": 7,
+     "failed": 2
+    },
+    {
+     "i": 3,
+     "j": 3,
+     "episodes": 1,
+     "runs": 6,
+     "failed": 2
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "episodes": 1,
+     "runs": 5,
+     "failed": 1
+    },
+    {
+     "i": 2,
+     "j": 1,
+     "episodes": 4,
+     "runs": 1,
+     "failed": 1
+    },
+    {
+     "i": 3,
+     "j": 1,
+     "episodes": 5,
+     "runs": 3,
+     "failed": 1
+    },
+    {
+     "i": 0,
+     "j": 2,
+     "episodes": 1,
+     "runs": 5,
+     "failed": 1
+    },
+    {
+     "i": 2,
+     "j": 2,
+     "episodes": 2,
+     "runs": 8,
+     "failed": 1
+    }
+   ]
+  }
+ },
+ "act_cup_v2_nodrop__official": {
+  "all axes": {
+   "covered": {
+    "runs": 100,
+    "successes": 93
+   },
+   "gap": {
+    "runs": 0,
+    "successes": 0
+   },
+   "p": null
+  },
+  "blue_cup": {
+   "covered": {
+    "runs": 100,
+    "successes": 93
+   },
+   "gap": {
+    "runs": 0,
+    "successes": 0
+   },
+   "p": null,
+   "cells": 16,
+   "filled": 16,
+   "same runs": {
+    "act_cup_v0_nodrop__official": {
+     "gap_successes": 0
+    },
+    "act_cup_v1_nodrop__official": {
+     "gap_successes": 0
+    }
+   },
+   "failing_cells": 2,
+   "failing": [
+    {
+     "i": 0,
+     "j": 0,
+     "episodes": 9,
+     "runs": 10,
+     "failed": 4
+    },
+    {
+     "i": 0,
+     "j": 1,
+     "episodes": 8,
+     "runs": 7,
+     "failed": 3
+    }
+   ]
+  },
+  "pink_cup": {
+   "covered": {
+    "runs": 100,
+    "successes": 93
+   },
+   "gap": {
+    "runs": 0,
+    "successes": 0
+   },
+   "p": null,
+   "cells": 16,
+   "filled": 16,
+   "same runs": {
+    "act_cup_v0_nodrop__official": {
+     "gap_successes": 0
+    },
+    "act_cup_v1_nodrop__official": {
+     "gap_successes": 0
+    }
+   },
+   "failing_cells": 5,
+   "failing": [
+    {
+     "i": 1,
+     "j": 2,
+     "episodes": 7,
+     "runs": 10,
+     "failed": 2
+    },
+    {
+     "i": 0,
+     "j": 3,
+     "episodes": 3,
+     "runs": 8,
+     "failed": 2
+    },
+    {
+     "i": 0,
+     "j": 0,
+     "episodes": 6,
+     "runs": 7,
+     "failed": 1
+    },
+    {
+     "i": 1,
+     "j": 0,
+     "episodes": 6,
+     "runs": 12,
+     "failed": 1
+    },
+    {
+     "i": 1,
+     "j": 1,
+     "episodes": 5,
+     "runs": 5,
+     "failed": 1
+    }
+   ]
+  }
+ }
+}

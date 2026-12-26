@@ -1,0 +1,21 @@
+{
+ "dataset": "cup_v1",
+ "dataset_fingerprint": "8f106c383f095009c61238b2b689b0358a383d6d2d8163d2c7961902cd294fa6",
+ "config": {
+  "policy": {
+   "type": "act",
+   "chunk_size": 100,
+   "n_action_steps": 100,
+   "dropout": 0.0
+  },
+  "batch_size": 8,
+  "steps": 60000,
+  "save_freq": 20000,
+  "log_freq": 100,
+  "seed": 1000,
+  "mixed_precision": "auto"
+ },
+ "steps": 60000,
+ "seed": 1000,
+ "episodes": null
+}

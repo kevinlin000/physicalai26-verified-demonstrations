@@ -1,0 +1,86 @@
+{
+ "act_cup_v2": {
+  "95 as used": {
+   "lead": 95,
+   "prediction": "as used",
+   "episodes": 23,
+   "median": 0.92,
+   "p90": 1.51,
+   "max": 1.83,
+   "mean_x": -0.47,
+   "mean_y": 0.51
+  },
+  "95 dropout on": {
+   "lead": 95,
+   "prediction": "dropout on",
+   "episodes": 23,
+   "median": 0.49,
+   "p90": 0.76,
+   "max": 0.97,
+   "mean_x": -0.07,
+   "mean_y": 0.11
+  },
+  "45 as used": {
+   "lead": 45,
+   "prediction": "as used",
+   "episodes": 23,
+   "median": 0.52,
+   "p90": 1.07,
+   "max": 1.65,
+   "mean_x": -0.27,
+   "mean_y": 0.37
+  },
+  "45 dropout on": {
+   "lead": 45,
+   "prediction": "dropout on",
+   "episodes": 23,
+   "median": 0.34,
+   "p90": 0.56,
+   "max": 0.79,
+   "mean_x": 0.11,
+   "mean_y": 0.09
+  }
+ },
+ "act_cup_v2_nodrop": {
+  "95 as used": {
+   "lead": 95,
+   "prediction": "as used",
+   "episodes": 23,
+   "median": 0.4,
+   "p90": 0.83,
+   "max": 1.06,
+   "mean_x": -0.25,
+   "mean_y": -0.24
+  },
+  "95 dropout on": {
+   "lead": 95,
+   "prediction": "dropout on",
+   "episodes": 23,
+   "median": 0.4,
+   "p90": 0.83,
+   "max": 1.06,
+   "mean_x": -0.25,
+   "mean_y": -0.24
+  },
+  "45 as used": {
+   "lead": 45,
+   "prediction": "as used",
+   "episodes": 23,
+   "median": 0.38,
+   "p90": 0.83,
+   "max": 0.94,
+   "mean_x": -0.25,
+   "mean_y": -0.28
+  },
+  "45 dropout on": {
+   "lead": 45,
+   "prediction": "dropout on",
+   "episodes": 23,
+   "median": 0.38,
+   "p90": 0.83,
+   "max": 0.94,
+   "mean_x": -0.25,
+   "mean_y": -0.28
+  }
+ }
+}

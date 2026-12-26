@@ -1,0 +1,104 @@
+Store   : stores/cup_v0
+Spec    : image_augmentation
+Rollout : act_cup_v0_nodrop__default  (eval/cup_stacking_default_eval.py, seed 42)
+Runs    : 50 finished, 42 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 4x4 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 42/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 42/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_v0
+Spec    : object_pose
+Rollout : act_cup_v0_nodrop__default  (eval/cup_stacking_default_eval.py, seed 42)
+Runs    : 50 finished, 42 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 6/6 sampled cells, 50/50 runs (100%)
+  success: 42/50 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 2/2 sampled cells, 50/50 runs (100%)
+  success: 42/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 42/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_v0
+Spec    : object_property
+Rollout : act_cup_v0_nodrop__default  (eval/cup_stacking_default_eval.py, seed 42)
+Runs    : 50 finished, 42 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              142 / 20   seen    42/50
+  "blue object" (color)            0 / 20   unseen  0/0
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 42/50 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              142 / 20   seen    42/50
+  "pink object" (color)            0 / 20   unseen  0/0
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 42/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 42/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_v0
+Spec    : scene_relation
+Rollout : act_cup_v0_nodrop__default  (eval/cup_stacking_default_eval.py, seed 42)
+Runs    : 50 finished, 42 succeeded
+
+[distance blue_cup - pink_cup] 0.11..0.41 m, 5 cells, >= 10 episodes each
+  covered: 49/50 runs (98%)
+  success: 42/49 covered vs 0/1 not covered
+    0.11..0.17 m: 95 episode(s), success 23/24
+    0.17..0.23 m: 47 episode(s), success 19/25
+    0.23..0.29 m: 0 episode(s), success 0/1  (not covered)
+
+In distribution (covered on every axis: scene_relation): 49/50 runs (98%)
+  success 42/49 in distribution vs 0/1 outside
+
+Scene relations: where to record more episodes:
+  distance blue_cup - pink_cup: record more episodes in 0.23..0.29 m (has 0, needs 10; 1 run(s), 1 failed)
+
+WARNING   distance blue_cup - pink_cup: 1 run(s) started where the dataset has too few episodes, or without a value (1 failed)  [cell 2]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_cup_v0_nodrop__default
+Specs   : image_augmentation, object_pose, object_property, scene_relation
+
+In distribution on every axis (image_augmentation, object_pose, object_property, scene_relation): 49/50 runs (98%)
+  success 42/49 in distribution vs 0/1 outside
+
+RESULT: the dataset does NOT cover every rollout run on every axis
+
+Findings written to stores/cup_v0/findings/
+Figures written to stores/cup_v0/figures/compare/ (4):
+  stores/cup_v0/figures/compare/image_augmentation__act_cup_v0_nodrop__default__rect_light.png
+  stores/cup_v0/figures/compare/object_pose__act_cup_v0_nodrop__default__blue_cup.png
+  stores/cup_v0/figures/compare/object_pose__act_cup_v0_nodrop__default__pink_cup.png
+  stores/cup_v0/figures/compare/scene_relation__act_cup_v0_nodrop__default__distance_blue_cup_pink_cup.png

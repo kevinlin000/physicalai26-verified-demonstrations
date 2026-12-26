@@ -1,0 +1,75 @@
+Store   : stores/desk_v3
+Spec    : image_augmentation
+Rollout : act_desk_v3__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 0 succeeded
+
+ERROR     The dataset datasets/local/desk_v3 changed after it entered the store; run: ingest --dataset datasets/local/desk_v3
+
+RESULT: comparison could not be made
+
+================================================================================
+
+Store   : stores/desk_v3
+Spec    : object_pose
+Rollout : act_desk_v3__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 0 succeeded
+
+ERROR     The dataset datasets/local/desk_v3 changed after it entered the store; run: ingest --dataset datasets/local/desk_v3
+
+RESULT: comparison could not be made
+
+================================================================================
+
+Store   : stores/desk_v3
+Spec    : object_property
+Rollout : act_desk_v3__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 0 succeeded
+
+ERROR     The dataset datasets/local/desk_v3 changed after it entered the store; run: ingest --dataset datasets/local/desk_v3
+
+RESULT: comparison could not be made
+
+================================================================================
+
+Store   : stores/desk_v3
+Spec    : scene_context
+Rollout : act_desk_v3__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 0 succeeded
+
+ERROR     The dataset datasets/local/desk_v3 changed after it entered the store; run: ingest --dataset datasets/local/desk_v3
+
+RESULT: comparison could not be made
+
+================================================================================
+
+Store   : stores/desk_v3
+Spec    : scene_relation
+Rollout : act_desk_v3__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 0 succeeded
+
+ERROR     The dataset datasets/local/desk_v3 changed after it entered the store; run: ingest --dataset datasets/local/desk_v3
+
+RESULT: comparison could not be made
+
+================================================================================
+
+Store   : stores/desk_v3
+Spec    : trajectory_safety
+Rollout : act_desk_v3__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 0 succeeded
+
+ERROR     The dataset datasets/local/desk_v3 changed after it entered the store; run: ingest --dataset datasets/local/desk_v3
+
+RESULT: comparison could not be made
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_desk_v3__tablet
+Specs   : none
+
+NOTE      Not combined (comparison failed or has no axis): image_augmentation, object_pose, object_property, scene_context, scene_relation, trajectory_safety; fix those specs to get a verdict over every axis
+
+RESULT: no spec could be compared; nothing to combine
+
+Findings written to stores/desk_v3/findings/

@@ -1,0 +1,41 @@
+{
+ "evaluations": {
+  "act_cup_v1_nodrop__official": {
+   "success": {
+    "count": 69,
+    "episodes": 100,
+    "rate": 0.69,
+    "wilson95": [
+     0.5937,
+     0.7722
+    ]
+   }
+  },
+  "act_cup_v2_nodrop__official": {
+   "success": {
+    "count": 93,
+    "episodes": 100,
+    "rate": 0.93,
+    "wilson95": [
+     0.8625,
+     0.9657
+    ]
+   }
+  }
+ },
+ "pairs": [
+  {
+   "a": "act_cup_v1_nodrop__official",
+   "b": "act_cup_v2_nodrop__official",
+   "measure": "success",
+   "both": 62,
+   "only_a": 7,
+   "only_b": 31,
+   "neither": 0,
+   "mcnemar_p": 0.00011616700794547796
+  }
+ ],
+ "notes": [
+  "act_cup_v1_nodrop__official and act_cup_v2_nodrop__official were evaluated with different versions of the simulator code"
+ ]
+}

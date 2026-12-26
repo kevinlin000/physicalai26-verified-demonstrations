@@ -1,0 +1,143 @@
+Store   : stores/desk_v4
+Spec    : image_augmentation
+Rollout : act_desk_v4__laptop  (eval/spill_safe_transfer_eval.py, seed 42)
+Runs    : 50 finished, 46 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 4x4 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 46/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 46/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v4
+Spec    : object_pose
+Rollout : act_desk_v4__laptop  (eval/spill_safe_transfer_eval.py, seed 42)
+Runs    : 50 finished, 46 succeeded
+
+[coaster] your area x=0.420..0.580 y=-0.360..-0.280, cell 0.04 x 0.04, 4x2 cells, >= 6 episodes each
+  covered: 8/8 sampled cells, 50/50 runs (100%)
+  success: 46/50 covered vs 0/0 not covered
+
+[mug] your area x=0.420..0.580 y=0.280..0.360, cell 0.04 x 0.04, 4x2 cells, >= 6 episodes each
+  covered: 8/8 sampled cells, 50/50 runs (100%)
+  success: 46/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 46/50 in distribution vs 0/0 outside
+
+WARNING   'laptop' starts at different positions across the rollout's runs, but the spec has no requirement for it; it is not compared  [laptop]
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v4
+Spec    : object_property
+Rollout : act_desk_v4__laptop  (eval/spill_safe_transfer_eval.py, seed 42)
+Runs    : 50 finished, 46 succeeded
+
+[coaster] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "coaster" (name)               122 / 40   seen    22/24
+  "teal object" (color)          118 / 40   seen    24/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 46/50 seen vs 0/0 unseen or unrecognized references
+
+[mug] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "mug" (name)                   122 / 40   seen    22/24
+  "red object" (color)           118 / 40   seen    24/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 46/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 46/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v4
+Spec    : scene_context
+Rollout : act_desk_v4__laptop  (eval/spill_safe_transfer_eval.py, seed 42)
+Runs    : 50 finished, 46 succeeded
+
+[what stands on the way]
+  laptop: 60 episode(s) in the dataset, success 46/50
+
+In distribution (covered on every axis: scene_context): 50/50 runs (100%)
+  success 46/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v4
+Spec    : scene_relation
+Rollout : act_desk_v4__laptop  (eval/spill_safe_transfer_eval.py, seed 42)
+Runs    : 50 finished, 46 succeeded
+
+[offset of laptop from the way mug -> coaster] -0.045..0.045 m, 3 cells, >= 8 episodes each
+  covered: 50/50 runs (100%)
+  success: 46/50 covered vs 0/0 not covered
+    -0.045..-0.015 m: 21 episode(s), success 12/14
+    -0.015..0.015 m: 18 episode(s), success 21/23
+    0.015..0.045 m: 12 episode(s), success 13/13
+
+In distribution (covered on every axis: scene_relation): 50/50 runs (100%)
+  success 46/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v4
+Spec    : trajectory_safety
+Rollout : act_desk_v4__laptop  (eval/spill_safe_transfer_eval.py, seed 42)
+Runs    : 50 finished, 46 succeeded
+
+[mug (LiquidContainer) past every ElectronicDevice: keyboard, laptop] 50 runs
+  limits of a run       : clearance >= 0 m, tilt <= 35 deg, shift <= 0.005 m
+  goal reached          : 47/50 (94%)
+  goal reached safely   : 46/50 (92%)
+  goal reached, unsafe  : 1/50
+  rule kept             : 48/50; broken by clearance 1, tilt 1, shift 0
+    laptop: passed above in 1 run(s), pushed in 0
+
+In distribution (covered on every axis: trajectory_safety): 50/50 runs (100%)
+  success 46/50 in distribution vs 0/0 outside
+
+Trajectory safety:
+  1 of 47 runs that reached the goal broke the rule for mug: check the demonstrations with this spec before recording more of them
+
+WARNING   'mug' broke the rule for LiquidContainer past ElectronicDevice  [rollout/act_desk_v4__laptop/run/16, rollout/act_desk_v4__laptop/run/46]
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_desk_v4__laptop
+Specs   : image_augmentation, object_pose, object_property, scene_context, scene_relation, trajectory_safety
+
+In distribution on every axis (image_augmentation, object_pose, object_property, scene_context, scene_relation, trajectory_safety): 50/50 runs (100%)
+  success 46/50 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+Findings written to stores/desk_v4/findings/
+Figures written to stores/desk_v4/figures/compare/ (5):
+  stores/desk_v4/figures/compare/image_augmentation__act_desk_v4__laptop__rect_light.png
+  stores/desk_v4/figures/compare/object_pose__act_desk_v4__laptop__coaster.png
+  stores/desk_v4/figures/compare/object_pose__act_desk_v4__laptop__mug.png
+  stores/desk_v4/figures/compare/scene_context__act_desk_v4__laptop__on_the_way.png
+  stores/desk_v4/figures/compare/scene_relation__act_desk_v4__laptop__offset_mug_coaster_laptop.png

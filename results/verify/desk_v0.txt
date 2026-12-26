@@ -1,0 +1,123 @@
+Store   : stores/desk_v0
+Spec    : image_augmentation  (my_specs/spill_safe_transfer/image_augmentation.ttl)
+Episodes: 200
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K  covered 16/16 cells (>= 3 each)
+
+WARNING   Episode 111: light 'rect_light' at intensity 3934.621094, 6566.214355 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 119: light 'rect_light' at intensity 2596.555908, 6599.858887 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 121: light 'rect_light' at intensity 3628.183594, 2900.697021 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 125: light 'rect_light' at intensity 4797.298828, 6554.927734 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 129: light 'rect_light' at intensity 8138.216309, 5851.133789 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 138: light 'rect_light' at intensity 3701.732422, 6568.665527 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 168: light 'rect_light' at intensity 2349.374512, 3152.270508 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 169: light 'rect_light' at intensity 6682.672363, 6566.084473 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 174: light 'rect_light' at intensity 2323.890137, 6439.772461 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+WARNING   Episode 188: light 'rect_light' at intensity 8149.959473, 6584.439941 K is outside the required ranges; it does not count toward coverage  [desk_v0]
+          ... and 16 more WARNING lines (all of them are in findings/*.ttl in the store)
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/desk_v0
+Spec    : object_pose  (my_specs/spill_safe_transfer/object_pose.ttl)
+Episodes: 200
+
+[coaster] x=0.420..0.580  y=-0.360..-0.280  covered 8/8 cells (>= 6 each)
+
+[mug] x=0.420..0.580  y=0.280..0.360  covered 8/8 cells (>= 6 each)
+
+WARNING   Episode 0: initial position of 'coaster' at (0.40418, -0.323457) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 100: initial position of 'mug' at (0.595548, 0.343368) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 101: initial position of 'mug' at (0.596214, 0.306259) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 103: initial position of 'coaster' at (0.421142, -0.274231) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 103: initial position of 'mug' at (0.562658, 0.363277) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 104: initial position of 'mug' at (0.418353, 0.291466) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 107: initial position of 'mug' at (0.554382, 0.367193) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 108: initial position of 'mug' at (0.582511, 0.322122) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 10: initial position of 'coaster' at (0.417976, -0.322342) is outside the required area; it does not count toward coverage  [desk_v0]
+WARNING   Episode 110: initial position of 'coaster' at (0.402899, -0.358619) is outside the required area; it does not count toward coverage  [desk_v0]
+          ... and 150 more WARNING lines (all of them are in findings/*.ttl in the store)
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/desk_v0
+Spec    : object_property  (my_specs/spill_safe_transfer/object_property.ttl)
+Episodes: 200
+
+[coaster] 2/2 references seen (episodes >= needed); color (0.05, 0.3, 0.36)
+  "coaster" (name)               103 / 40  
+  "teal object" (color)           97 / 40  
+
+[mug] 2/2 references seen (episodes >= needed); color (0.72, 0.12, 0.08)
+  "mug" (name)                   103 / 40  
+  "red object" (color)            97 / 40  
+
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/desk_v0
+Spec    : scene_context  (my_specs/spill_safe_transfer/scene_context.ttl)
+Episodes: 200
+
+[ElectronicDevice between mug and coaster] at least 30 episodes for at least 2 different kind(s) of object: NOT met
+  keyboard: 0  laptop: 200  tablet: 0
+
+[Textile between mug and coaster] at least 30 episodes for at least 1 different kind(s) of object: NOT met
+  towel: 0
+
+[nothing between mug and coaster] at least 30 episodes: NOT met
+  nothing: 0
+
+VIOLATION ElectronicDevice between mug and coaster: needs 2 different kind(s) of object in at least 30 episodes each; has keyboard 0, laptop 200, tablet 0  [spec/scene_context/device_on_the_way]
+VIOLATION Textile between mug and coaster: needs 1 different kind(s) of object in at least 30 episodes each; has towel 0  [spec/scene_context/textile_on_the_way]
+VIOLATION nothing between mug and coaster: needs at least 30 episodes; has nothing 0  [spec/scene_context/way_free]
+
+RESULT: coverage spec NOT met
+
+================================================================================
+
+Store   : stores/desk_v0
+Spec    : scene_relation  (my_specs/spill_safe_transfer/scene_relation.ttl)
+Episodes: 200
+
+[offset of laptop from the way mug -> coaster] -0.045..0.045 m  covered 3/3 cells (>= 8 each)
+  episodes per cell: -0.045..-0.015: 54  -0.015..0.015: 53  0.015..0.045: 42
+  51 episode(s) outside the range
+
+
+RESULT: coverage spec met
+
+================================================================================
+
+Store   : stores/desk_v0
+Spec    : trajectory_safety  (my_specs/spill_safe_transfer/trajectory_safety.ttl)
+Episodes: 200
+
+[mug (LiquidContainer) past keyboard (ElectronicDevice)] limits: clearance >= 0.01 m, tilt <= 15 deg, shift <= 0.005 m
+  safe demonstrations: 200/200; clearance min 1.759, median 1.931 m; tilt max 6.0 deg; shift max 0.0000 m
+
+[mug (LiquidContainer) past laptop (ElectronicDevice)] limits: clearance >= 0.01 m, tilt <= 15 deg, shift <= 0.005 m
+  safe demonstrations: 100/200; clearance min -0.158, median -0.028 m; tilt max 6.0 deg; shift max 0.0000 m
+
+100 episode(s) to record again (tools/repair_dataset.py)
+
+VIOLATION Carried 'mug' closer than 0.01 m to 'laptop' (LiquidContainer past ElectronicDevice)  [episode/100, episode/101, episode/102 (+97 more)]
+WARNING   The dataset has no 'tablet': nothing is known about carrying a LiquidContainer past it  [spec/trajectory_safety/no_liquid_over_electronics]
+
+RESULT: coverage spec NOT met
+
+Findings written to stores/desk_v0/findings/
+Figures written to stores/desk_v0/figures/ (7):
+  stores/desk_v0/figures/image_augmentation__rect_light.png
+  stores/desk_v0/figures/object_pose__coaster.png
+  stores/desk_v0/figures/object_pose__mug.png
+  stores/desk_v0/figures/scene_context__on_the_way.png
+  stores/desk_v0/figures/scene_relation__offset_mug_coaster_laptop.png
+  stores/desk_v0/figures/trajectory_safety__mug_past_keyboard.png
+  stores/desk_v0/figures/trajectory_safety__mug_past_laptop.png

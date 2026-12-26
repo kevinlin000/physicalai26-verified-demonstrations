@@ -1,0 +1,21 @@
+{
+ "dataset": "desk_v0",
+ "dataset_fingerprint": "8d3d45b55cfad2ea7d6a48a5e5c9387938beca86733ec1eed52726d08eb4a5e3",
+ "config": {
+  "policy": {
+   "type": "act",
+   "chunk_size": 100,
+   "n_action_steps": 100,
+   "dropout": 0.0
+  },
+  "batch_size": 8,
+  "steps": 60000,
+  "save_freq": 20000,
+  "log_freq": 100,
+  "seed": 1000,
+  "mixed_precision": "auto"
+ },
+ "steps": 100000,
+ "seed": 1000,
+ "episodes": null
+}

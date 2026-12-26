@@ -1,0 +1,143 @@
+{
+ "a": "cup_v1",
+ "b": "cup_v2",
+ "paired_attempts": 200,
+ "largest_start_difference_m": 0.0,
+ "pairs": {
+  "both": 85,
+  "only_a": 1,
+  "only_b": 99,
+  "neither": 15
+ },
+ "mcnemar_p": 1.5934990285464438e-28,
+ "cup_v1": {
+  "attempts": 200,
+  "success": 86,
+  "wilson95": [
+   0.3633,
+   0.4993
+  ],
+  "accepted": 86,
+  "failed_without_picking_up": 40,
+  "failed_after_picking_up": 74,
+  "steps_median": 600.0,
+  "steps_max": 600,
+  "by_distance": [
+   {
+    "from": 0.11,
+    "to": 0.17,
+    "success": 32,
+    "attempts": 44,
+    "wilson95": [
+     0.5815,
+     0.8365
+    ]
+   },
+   {
+    "from": 0.17,
+    "to": 0.23,
+    "success": 30,
+    "attempts": 44,
+    "wilson95": [
+     0.5344,
+     0.8
+    ]
+   },
+   {
+    "from": 0.23,
+    "to": 0.29,
+    "success": 19,
+    "attempts": 51,
+    "wilson95": [
+     0.2532,
+     0.5097
+    ]
+   },
+   {
+    "from": 0.29,
+    "to": 0.35,
+    "success": 5,
+    "attempts": 40,
+    "wilson95": [
+     0.0546,
+     0.2611
+    ]
+   },
+   {
+    "from": 0.35,
+    "to": 0.41,
+    "success": 0,
+    "attempts": 17,
+    "wilson95": [
+     0.0,
+     0.1843
+    ]
+   }
+  ]
+ },
+ "cup_v2": {
+  "attempts": 200,
+  "success": 184,
+  "wilson95": [
+   0.874,
+   0.9502
+  ],
+  "accepted": 184,
+  "failed_without_picking_up": 0,
+  "failed_after_picking_up": 16,
+  "steps_median": 571.0,
+  "steps_max": 789,
+  "by_distance": [
+   {
+    "from": 0.11,
+    "to": 0.17,
+    "success": 41,
+    "attempts": 44,
+    "wilson95": [
+     0.8177,
+     0.9765
+    ]
+   },
+   {
+    "from": 0.17,
+    "to": 0.23,
+    "success": 41,
+    "attempts": 44,
+    "wilson95": [
+     0.8177,
+     0.9765
+    ]
+   },
+   {
+    "from": 0.23,
+    "to": 0.29,
+    "success": 46,
+    "attempts": 51,
+    "wilson95": [
+     0.7902,
+     0.9574
+    ]
+   },
+   {
+    "from": 0.29,
+    "to": 0.35,
+    "success": 35,
+    "attempts": 40,
+    "wilson95": [
+     0.7389,
+     0.9454
+    ]
+   },
+   {
+    "from": 0.35,
+    "to": 0.41,
+    "success": 17,
+    "attempts": 17,
+    "wilson95": [
+     0.8157,
+     1.0
+    ]
+   }
+  ]
+ }
+}

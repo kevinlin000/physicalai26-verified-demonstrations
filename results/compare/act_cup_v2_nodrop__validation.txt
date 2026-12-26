@@ -1,0 +1,102 @@
+Store   : stores/cup_v2
+Spec    : image_augmentation
+Rollout : act_cup_v2_nodrop__validation  (eval/cup_stacking_eval.py, seed 7)
+Runs    : 25 finished, 7 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 4x4 cells, >= 3 episodes each
+  covered: 25/25 runs (100%)
+  success: 7/25 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 25/25 runs (100%)
+  success 7/25 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_v2
+Spec    : object_pose
+Rollout : act_cup_v2_nodrop__validation  (eval/cup_stacking_eval.py, seed 7)
+Runs    : 25 finished, 7 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 12/12 sampled cells, 25/25 runs (100%)
+  success: 7/25 covered vs 0/0 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 10/10 sampled cells, 25/25 runs (100%)
+  success: 7/25 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 25/25 runs (100%)
+  success 7/25 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_v2
+Spec    : object_property
+Rollout : act_cup_v2_nodrop__validation  (eval/cup_stacking_eval.py, seed 7)
+Runs    : 25 finished, 7 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)              124 / 20   seen    2/14
+  "blue object" (color)           60 / 20   seen    5/11
+  (unrecognized)                            -       0/0
+  covered: 25/25 runs (100%)
+  success: 7/25 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)              124 / 20   seen    2/14
+  "pink object" (color)           60 / 20   seen    5/11
+  (unrecognized)                            -       0/0
+  covered: 25/25 runs (100%)
+  success: 7/25 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 25/25 runs (100%)
+  success 7/25 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_v2
+Spec    : scene_relation
+Rollout : act_cup_v2_nodrop__validation  (eval/cup_stacking_eval.py, seed 7)
+Runs    : 25 finished, 7 succeeded
+
+[distance blue_cup - pink_cup] 0.11..0.41 m, 5 cells, >= 10 episodes each
+  covered: 25/25 runs (100%)
+  success: 7/25 covered vs 0/0 not covered
+    0.11..0.17 m: 41 episode(s), success 0/2
+    0.17..0.23 m: 40 episode(s), success 5/10
+    0.23..0.29 m: 47 episode(s), success 2/9
+    0.29..0.35 m: 34 episode(s), success 0/3
+    0.35..0.41 m: 18 episode(s), success 0/1
+
+In distribution (covered on every axis: scene_relation): 25/25 runs (100%)
+  success 7/25 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_cup_v2_nodrop__validation
+Specs   : image_augmentation, object_pose, object_property, scene_relation
+
+In distribution on every axis (image_augmentation, object_pose, object_property, scene_relation): 25/25 runs (100%)
+  success 7/25 in distribution vs 0/0 outside
+
+RESULT: the dataset covers every rollout run on every axis
+
+Findings written to stores/cup_v2/findings/
+Figures written to stores/cup_v2/figures/compare/ (4):
+  stores/cup_v2/figures/compare/image_augmentation__act_cup_v2_nodrop__validation__rect_light.png
+  stores/cup_v2/figures/compare/object_pose__act_cup_v2_nodrop__validation__blue_cup.png
+  stores/cup_v2/figures/compare/object_pose__act_cup_v2_nodrop__validation__pink_cup.png
+  stores/cup_v2/figures/compare/scene_relation__act_cup_v2_nodrop__validation__distance_blue_cup_pink_cup.png
