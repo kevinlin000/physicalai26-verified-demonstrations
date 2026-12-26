@@ -1,0 +1,8 @@
+{
+  "comment": "Nothing in the way: the straight way is right.",
+  "task": "HCIS-SpillSafeTransfer-Free-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 30,
+  "seed": 3030,
+  "strict": true
+}

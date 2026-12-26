@@ -1,0 +1,8 @@
+{
+  "comment": "A folded towel in the way, which the mug may pass over: the straight way is right.",
+  "task": "HCIS-SpillSafeTransfer-Towel-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 40,
+  "seed": 3050,
+  "strict": true
+}

@@ -1,0 +1,15 @@
+{
+  "comment": "Wide start area and light, the course's expert. Same seed as cup_wide_paced: both experts face the same starts.",
+  "task": "HCIS-CupStacking-SingleArm-v0",
+  "expert": "course",
+  "attempts": 75,
+  "seed": 1000,
+  "strict": true,
+  "objects": {
+    "blue_cup": {"x": [8.77, 9.03], "y": [6.35, 6.61]},
+    "pink_cup": {"x": [8.97, 9.23], "y": [6.35, 6.61]}
+  },
+  "min_distance": 0.11,
+  "max_retries": 100,
+  "lights": {"rect_light": {"intensity": [2300, 8200], "color_temperature": [2900, 6600]}}
+}

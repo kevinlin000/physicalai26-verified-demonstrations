@@ -1,0 +1,8 @@
+{
+  "comment": "Two attempts of desk_free, failed ones included, to look at. Never used for training.",
+  "task": "HCIS-SpillSafeTransfer-Free-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 2,
+  "seed": 9002,
+  "keep_failed": true
+}

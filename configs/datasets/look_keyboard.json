@@ -1,0 +1,8 @@
+{
+  "comment": "Two attempts of desk_keyboard, failed ones included, to look at. Never used for training.",
+  "task": "HCIS-SpillSafeTransfer-Keyboard-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 2,
+  "seed": 9005,
+  "keep_failed": true
+}

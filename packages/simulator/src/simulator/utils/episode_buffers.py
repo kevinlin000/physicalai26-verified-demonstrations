@@ -82,6 +82,9 @@ class EpisodeBuffers:
     def discard(self, env_id: int) -> None:
         buffer = self._buffers.pop(env_id, None)
         if buffer is not None:
+            if self.dataset.image_writer is not None:
+                # Frames still in the writer's queue would land in the next episode's directory.
+                self.dataset._wait_image_writer()
             self._remove_images(buffer["episode_index"])
 
     def discard_all(self) -> None:

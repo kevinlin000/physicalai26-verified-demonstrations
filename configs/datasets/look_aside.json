@@ -1,0 +1,8 @@
+{
+  "comment": "Two attempts of desk_aside, failed ones included, to look at. Never used for training.",
+  "task": "HCIS-SpillSafeTransfer-Aside-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 2,
+  "seed": 9003,
+  "keep_failed": true
+}

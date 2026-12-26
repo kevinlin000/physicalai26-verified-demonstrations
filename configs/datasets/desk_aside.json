@@ -1,0 +1,8 @@
+{
+  "comment": "The laptop stands beside the robot's base, not in the way: the straight way is right.",
+  "task": "HCIS-SpillSafeTransfer-Aside-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 30,
+  "seed": 3040,
+  "strict": true
+}

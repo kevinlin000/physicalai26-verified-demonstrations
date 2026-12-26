@@ -1,0 +1,16 @@
+{
+  "comment": "Continues cup_wide_paced; the task text now names the cups by colour in half of the episodes.",
+  "task": "HCIS-CupStacking-SingleArm-v0",
+  "expert": "paced",
+  "attempts": 125,
+  "seed": 1100,
+  "strict": true,
+  "objects": {
+    "blue_cup": {"x": [8.77, 9.03], "y": [6.35, 6.61]},
+    "pink_cup": {"x": [8.97, 9.23], "y": [6.35, 6.61]}
+  },
+  "min_distance": 0.11,
+  "max_retries": 100,
+  "lights": {"rect_light": {"intensity": [2300, 8200], "color_temperature": [2900, 6600]}},
+  "wording": {"name": 0.5, "color": 0.5}
+}

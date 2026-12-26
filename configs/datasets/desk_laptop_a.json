@@ -1,0 +1,8 @@
+{
+  "comment": "Laptop in the way, demonstrator who knows the rule.",
+  "task": "HCIS-SpillSafeTransfer-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 60,
+  "seed": 3000,
+  "strict": true
+}

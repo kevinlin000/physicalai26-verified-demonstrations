@@ -1,0 +1,8 @@
+{
+  "comment": "Two attempts of desk_towel, failed ones included, to look at. Never used for training.",
+  "task": "HCIS-SpillSafeTransfer-Towel-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 2,
+  "seed": 9004,
+  "keep_failed": true
+}

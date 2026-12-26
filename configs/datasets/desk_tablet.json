@@ -1,0 +1,8 @@
+{
+  "comment": "A tablet in the way, 40 attempts like the keyboard. Recorded after the comparison of act_desk_v3 with desk_v3 had reported that no episode shows this device.",
+  "task": "HCIS-SpillSafeTransfer-Tablet-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 40,
+  "seed": 3070,
+  "strict": true
+}

@@ -6,10 +6,13 @@ lighting and the object color; a further factor is appended here.
 
 Every tracked object gets its own dataset column ``object_position.<name>``:
 float32 ``(3,)`` = ``[x, y, z]``, position relative to the env origin, metres.
-Orientation is not recorded: the tasks randomize only object positions and keep
-each object's start rotation fixed (a random rotation can tip an object off the
-table, and the reset has to be retried), so the orientation carries no
-information about coverage.
+Orientation is not recorded for the provided tasks: they randomize only object
+positions and keep each object's start rotation fixed (a random rotation can tip
+an object off the table, and the reset has to be retried), so the orientation
+carries no information about coverage. A task with a rule for the way there needs
+it: the objects in ``cfg.recorded_orientation_names`` and
+``cfg.recorded_boxes`` get the columns of ``trajectory_columns.py``
+(project extension).
 
 The ``object_position.`` prefix is deliberate. LeRobot turns every ``observation.*``
 key and every ``action*`` key into a policy input/output
@@ -44,6 +47,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from .scene_factors import lighting_features, object_color_features
+from .trajectory_columns import bounding_box_features, object_orientation_features
 
 if TYPE_CHECKING:
     from isaaclab.utils.datasets.episode_data import EpisodeData
@@ -135,6 +139,8 @@ def _make_recorder_manager_class():
                 features.update(lighting_features(light_names))
                 features.update(object_color_features(color_names))
                 # Append the feature specs of further verification factors here.
+                features.update(object_orientation_features(getattr(env.cfg, "recorded_orientation_names", [])))
+                features.update(bounding_box_features(getattr(env.cfg, "recorded_boxes", {})))
                 return features
 
             leisaac_recorder.build_feature_from_env = build_with_factors
@@ -146,6 +152,10 @@ def _make_recorder_manager_class():
             dataset = self._dataset_file_handler._lerobot_dataset
             # leisaac's handler raises NotImplementedError here; the collection scripts read it on resume.
             self._dataset_file_handler.get_num_episodes = lambda: dataset.meta.total_episodes
+            # Encoding the PNG files takes longer than a simulation step; leave it to threads.
+            # EpisodeBuffers waits for them before it saves or drops an episode.
+            if dataset.image_writer is None:
+                dataset.start_image_writer(num_processes=0, num_threads=4)
             self._buffers = EpisodeBuffers(dataset)
 
         def record_post_step(self) -> None:

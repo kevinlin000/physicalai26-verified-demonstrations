@@ -1,0 +1,8 @@
+{
+  "comment": "Laptop in the way, demonstrator who does not know the rule. Judged by the delivery alone (strict is false). Same starts as desk_laptop_c.",
+  "task": "HCIS-SpillSafeTransfer-SingleArm-v0",
+  "expert": "straight",
+  "attempts": 100,
+  "seed": 3020,
+  "strict": false
+}

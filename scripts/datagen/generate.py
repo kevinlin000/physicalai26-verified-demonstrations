@@ -16,6 +16,13 @@ Usage:
         --task HCIS-CupStacking-SingleArm-v0 --num_demos 10 \
         --num_envs 1 --device cuda --enable_cameras \
         --record --use_lerobot_recorder --lerobot_dataset_repo_id <hf_user>/cup_stacking
+
+Project additions (without them the script behaves as provided):
+    --data_config FILE   start ranges, light, expert, seed and number of attempts from one JSON file
+                         (configs/datasets/*.json, see simulator/datagen/data_config.py)
+    --expert NAME        another scripted expert of the task (simulator/datagen/registry.py)
+    --strict             save an episode only if it also passes the task's evaluation rule
+    --attempt_log FILE   one JSON line per attempt, failed ones included
 """
 
 import multiprocessing
@@ -32,7 +39,7 @@ from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser(description="State machine data generation for LeIsaac tasks.")
 parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to simulate.")
-parser.add_argument("--task", type=str, required=True, help="Name of the task.")
+parser.add_argument("--task", type=str, default=None, help="Name of the task. Required unless --data_config is given.")
 parser.add_argument("--seed", type=int, default=None, help="Seed for the environment.")
 parser.add_argument("--record", action="store_true", help="Whether to enable record function.")
 parser.add_argument("--step_hz", type=int, default=60, help="Environment stepping rate in Hz.")
@@ -50,6 +57,10 @@ parser.add_argument("--quality", action="store_true", help="Whether to enable qu
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="Whether to use lerobot recorder.")
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
+parser.add_argument("--data_config", type=str, default=None, help="JSON file with the task, ranges, expert, seed and attempts of a dataset.")
+parser.add_argument("--expert", type=str, default=None, help="Scripted expert to use (default: the task's first one).")
+parser.add_argument("--strict", action="store_true", help="Save an episode only if it also passes the task's success term.")
+parser.add_argument("--attempt_log", type=str, default=None, help="Write one JSON line per attempt to this file.")
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -66,9 +77,13 @@ from isaaclab.managers import DatasetExportMode, TerminationTermCfg
 from isaaclab_tasks.utils import parse_env_cfg
 from leisaac.enhance.managers import EnhanceDatasetExportMode, StreamingRecorderManager
 
+from simulator.datagen.attempt_log import AttemptLog
+from simulator.datagen.data_config import apply_data_config, load_data_config
+from simulator.datagen.registry import EXPERTS, expert_class
 from simulator.datagen.state_machine.cup_stacking import CupStackingStateMachine
 from simulator.datagen.state_machine.cutlery_arrangement import CutleryArrangementStateMachine
 from simulator.datagen.state_machine.toy_blocks_collection import ToyBlocksCollectionStateMachine
+from simulator.utils.rollout_log import start_factors
 
 # Maps gym task id → (StateMachineClass, device_type)
 TASK_REGISTRY = {
@@ -76,6 +91,8 @@ TASK_REGISTRY = {
     "HCIS-ToyBlocksCollection-SingleArm-v0": (ToyBlocksCollectionStateMachine, "keyboard"),
     "HCIS-CutleryArrangement-SingleArm-v0": (CutleryArrangementStateMachine, "keyboard"),
 }
+for _task_id in EXPERTS:
+    TASK_REGISTRY.setdefault(_task_id, (expert_class(_task_id), "keyboard"))
 
 class RateLimiter:
     """Convenience class for enforcing rates in loops."""
@@ -266,12 +283,28 @@ def _on_episode_done(
 
 def main():
     """Run a state machine in a LeIsaac manipulation environment."""
+    data_config = load_data_config(args_cli.data_config) if args_cli.data_config else None
+    if args_cli.resume and (data_config is not None or args_cli.attempt_log):
+        raise ValueError("--resume would repeat the first starts and attempt numbers; record the dataset again, or in chunks (scripts/experiments)")
+    if data_config is not None:
+        # Options given on the command line win over the file.
+        args_cli.task = args_cli.task or data_config.task
+        args_cli.expert = args_cli.expert or data_config.expert
+        args_cli.seed = data_config.seed if args_cli.seed is None else args_cli.seed
+        args_cli.num_demos = args_cli.num_demos or data_config.attempts or 0
+        args_cli.strict = args_cli.strict or data_config.strict
+        if args_cli.strict and data_config.keep_failed:
+            raise ValueError(f"--strict contradicts keep_failed in {args_cli.data_config}")
     task_name = args_cli.task
+    if not task_name:
+        raise ValueError("Give --task or a --data_config with a 'task'.")
     if task_name not in TASK_REGISTRY:
         raise ValueError(
             f"Task '{task_name}' is not registered in TASK_REGISTRY.\nAvailable tasks: {list(TASK_REGISTRY.keys())}"
         )
     SMClass, device = TASK_REGISTRY[task_name]
+    if args_cli.expert is not None:
+        SMClass = expert_class(task_name, args_cli.expert)
 
     output_dir = os.path.dirname(args_cli.dataset_file)
     output_file_name = os.path.splitext(os.path.basename(args_cli.dataset_file))[0]
@@ -282,6 +315,10 @@ def main():
     # Same action space, gravity and gripper settings as scripts/rollout.py.
     env_cfg.use_teleop_device(device)
     env_cfg.seed = args_cli.seed if args_cli.seed is not None else int(time.time())
+    if data_config is not None:
+        apply_data_config(env_cfg, data_config)
+    # The task's own success term, kept before the recorder replaces it below.
+    eval_term = getattr(env_cfg.terminations, "success", None)
 
     if args_cli.num_demos <= 0:
         raise ValueError("--num_demos must be greater than 0.")
@@ -305,6 +342,26 @@ def main():
     sm.setup(env)
     env.reset()
     sm.reset()
+
+    def eval_rule(env) -> torch.Tensor | None:
+        return eval_term.func(env, **eval_term.params).bool() if eval_term is not None else None
+
+    if args_cli.strict:
+        if eval_term is None:
+            raise ValueError(f"--strict: task '{task_name}' has no success term")
+        own_rule = sm.success_mask
+        sm.success_mask = lambda env: own_rule(env).bool() & eval_rule(env)
+    if data_config is not None and data_config.keep_failed:
+        sm.success_mask = lambda env: torch.ones(env.num_envs, dtype=torch.bool, device=env.device)
+    attempt_log = None
+    if args_cli.attempt_log:
+        header = {"task": task_name, "expert": SMClass.__name__, "seed": env_cfg.seed, "num_envs": env.num_envs,
+                  "attempts": args_cli.num_demos, "strict": args_cli.strict, "data_config": args_cli.data_config,
+                  "config": data_config.content if data_config is not None else None,
+                  "demonstrator": args_cli.expert, "code_sha256": os.environ.get("CODE_SHA256")}
+        attempt_log = AttemptLog(args_cli.attempt_log, header)
+        starts = start_factors(env.scene, env.cfg, range(env.num_envs))
+    round_steps = 0
 
     fall_check_object_names = tuple(getattr(sm, "task_object_names", ()))
 
@@ -338,6 +395,8 @@ def main():
         while simulation_app.is_running() and not simulation_app.is_exiting() and not interrupted:
             with torch.inference_mode():
                 if sm.is_episode_done:
+                    if attempt_log is not None:
+                        attempt_log.write_round(env, sm, starts, round_steps, sm.success_mask(env), eval_rule(env))
                     (
                         next_episode_idx,
                         current_recorded_demo_count,
@@ -363,6 +422,9 @@ def main():
                         cnt += 1
                     if should_break:
                         break
+                    if attempt_log is not None:
+                        starts = start_factors(env.scene, env.cfg, range(env.num_envs))
+                    round_steps = 0
                 else:
                     if not start_record_state:
                         if args_cli.record:
@@ -373,6 +435,7 @@ def main():
                     actions = sm.get_action(env)
                     env.step(actions)
                     sm.advance()
+                    round_steps += 1
 
                     if fall_check_object_names and _any_object_fell(
                         env, fall_check_object_names, _FALL_THRESHOLD_Z
@@ -396,6 +459,8 @@ def main():
         print("[INFO] Cleaning up resources...")
     finally:
         signal.signal(signal.SIGINT, original_sigint_handler)
+        if attempt_log is not None:
+            attempt_log.close()
         if args_cli.record and hasattr(env.recorder_manager, "finalize"):
             env.recorder_manager.finalize()
         env.close()

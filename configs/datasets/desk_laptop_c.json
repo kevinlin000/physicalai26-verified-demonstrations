@@ -1,0 +1,8 @@
+{
+  "comment": "The starts of desk_laptop_c_unaware, recorded again by the demonstrator who knows the rule.",
+  "task": "HCIS-SpillSafeTransfer-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 100,
+  "seed": 3020,
+  "strict": true
+}

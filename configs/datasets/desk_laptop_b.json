@@ -1,0 +1,8 @@
+{
+  "comment": "More of desk_laptop_a.",
+  "task": "HCIS-SpillSafeTransfer-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 40,
+  "seed": 3010,
+  "strict": true
+}

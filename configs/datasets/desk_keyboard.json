@@ -1,0 +1,8 @@
+{
+  "comment": "A keyboard in the way: the second kind of electronic device.",
+  "task": "HCIS-SpillSafeTransfer-Keyboard-SingleArm-v0",
+  "expert": "safe",
+  "attempts": 40,
+  "seed": 3060,
+  "strict": true
+}

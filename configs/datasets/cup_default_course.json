@@ -1,0 +1,8 @@
+{
+  "comment": "Version 0: the course's expert with the ranges, light and wording of the task configuration, nothing changed.",
+  "task": "HCIS-CupStacking-SingleArm-v0",
+  "expert": "course",
+  "attempts": 200,
+  "seed": 2000,
+  "strict": true
+}
