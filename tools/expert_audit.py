@@ -60,6 +60,12 @@ def attempts(folder: Path, name: str) -> dict[tuple[int, int], dict]:
     return result
 
 
+def beyond(rows: dict, distance: float) -> dict:
+    """All attempts whose cups start further apart, also those beyond the last cell."""
+    far = [r["eval_rule"] for r in rows.values() if r["distance"] > distance]
+    return {"distance": distance, "success": sum(far), "attempts": len(far)}
+
+
 def by_distance(rows: dict) -> list[dict]:
     table = []
     for low, high in zip(EDGES, EDGES[1:]):
@@ -103,7 +109,7 @@ def main() -> None:
         result[name] = {
             "attempts": len(rows), "success": ok, "wilson95": [round(v, 4) for v in wilson(ok, len(rows))], "accepted": sum(r["accepted"] for r in rows.values()),
             "failed_without_picking_up": sum(r["untouched"] for r in failed), "failed_after_picking_up": sum(not r["untouched"] for r in failed),
-            "steps_median": median(steps), "steps_max": max(steps), "by_distance": by_distance(rows),
+            "steps_median": median(steps), "steps_max": max(steps), "by_distance": by_distance(rows), "far": beyond(rows, 0.29),
         }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.with_suffix(".json").write_text(json.dumps(result, indent=1) + "\n")

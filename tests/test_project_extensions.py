@@ -914,6 +914,8 @@ def test_only_attempts_from_the_same_start_are_paired(tmp_path: Path) -> None:
 def test_the_last_cell_of_the_audit_includes_its_upper_end() -> None:
     import expert_audit
 
+    rows = {k: {"distance": d, "eval_rule": d < 0.4} for k, d in enumerate((0.11, 0.29, 0.3, 0.41, 0.46))}
+    assert expert_audit.beyond(rows, 0.29) == {"distance": 0.29, "success": 1, "attempts": 3}  # also those beyond the last cell
     table = expert_audit.by_distance({k: {"distance": d, "eval_rule": True} for k, d in enumerate((0.11, 0.17, 0.41, 0.42))})
     assert [row["attempts"] for row in table] == [1, 1, 0, 0, 1]
 
@@ -1302,8 +1304,12 @@ def test_the_moments_of_a_rollout_and_the_stop_of_a_demonstration() -> None:
     way[:, 0] = np.interp(np.arange(101), [0, 20, 60, 100], [0.0, 0.0, 0.5, 0.5])
     goal = np.tile([0.5, 0.0, 0.0], (101, 1))
     trace = {f"{n}_{axis}": a[:, i] for n, a in (("mug", way), ("coaster", goal)) for i, axis in enumerate("xyz")}
+    trace["action_7"] = np.where((np.arange(101) > 15) & (np.arange(101) < 81), -1.0, 1.0)  # closed from 16 to 80
     assert rollout_strip.moments(trace, "mug", "coaster") == [("start", 0), ("lifted", 20), ("half way", 41), ("above the target", 56), ("end", 100)]  # within 6 cm, as in failure_analysis
     assert dwell_analysis.steps_above(way, goal) == 23  # from 58 to 80
+    late = {k: np.concatenate([np.repeat(v[:1], 100), v]) for k, v in trace.items()}  # lifted at 120, but the fingers closed for the first time at 30
+    late["action_7"][30:50] = -1.0
+    assert rollout_strip.moments(late, "mug", "coaster")[:3] == [("start", 0), ("first attempt", 45), ("lifted", 120)]
     still = {k: np.zeros(101) for k in trace}
     assert [step for _, step in rollout_strip.moments(still, "mug", "coaster")] == [0, 25, 50, 75, 100]
 

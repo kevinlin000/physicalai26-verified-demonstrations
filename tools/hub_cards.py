@@ -105,6 +105,8 @@ Simulated scenes only, scripted motion with little variety, one robot and one ca
 def policy_card(root: Path, name: str, code: str, user: str) -> str:
     card = json.loads((root / "outputs" / "policies" / name / "policy.json").read_text())
     rows, desk = [], card["dataset"].startswith("desk")
+    gpu = card.get("gpu", "")
+    machine = f" Trained on one {gpu} in mixed precision ({'fp16' if 'T4' in gpu else 'bf16'})." if gpu else ""
     for log in sorted((root / "outputs" / "rollout").glob(f"{name}__*.jsonl")):
         head, episodes = read(log)
         n, request = of_rollout(episodes), head.get("request") or {}
@@ -126,7 +128,7 @@ datasets:
 {TASKS[card["dataset"].split("_")[0]]}
 
 Action Chunking Transformer (LeRobot 0.4.4), trained for {card["steps"]:,} steps on [`{card["dataset"]}`](https://huggingface.co/datasets/{user}/{PREFIX}{card["dataset"]}).
-All settings are in `train_config.json`, the losses in `metrics.csv`.
+All settings are in `train_config.json`, the losses in `metrics.csv`.{machine}
 
 ## Evaluation in Isaac Sim
 
@@ -140,7 +142,7 @@ Execute {100 if desk else 50} actions per prediction (`n_action_steps`){"" if de
 
 ## Limits
 
-Simulation only. ACT does not read the instruction.
+Simulation only. The policy was trained once, with one seed. ACT does not read the instruction.
 """
 
 

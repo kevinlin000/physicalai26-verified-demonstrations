@@ -42,15 +42,15 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ROOT / "outputs" / "figures" / "training.png")
     args = parser.parse_args()
     labels = args.labels or args.policies
-    if len(labels) != len(args.policies) or len(labels) > 4:
-        raise SystemExit("one label per policy, and at most four policies in one figure")
+    if len(labels) != len(args.policies) or len(labels) > 5:
+        raise SystemExit("one label per policy, and at most five policies in one figure")
     curves = {label: read(args.root / "outputs" / "policies" / name / "metrics.csv") for label, name in zip(labels, args.policies)}
 
-    from plot_style import AQUA, BLUE, ORANGE, VIOLET, plt, save
+    from plot_style import AQUA, BLUE, MAGENTA, ORANGE, VIOLET, plt, save
 
     fig, axes = plt.subplots(1, 2, figsize=(6.5, 2.3), constrained_layout=True)
     for ax, (part, title) in zip(axes, PARTS):
-        for color, (label, curve) in zip((BLUE, ORANGE, AQUA, VIOLET), curves.items()):
+        for color, (label, curve) in zip((BLUE, ORANGE, AQUA, VIOLET, MAGENTA), curves.items()):
             x, y = smooth(curve["step"], curve[part], args.window)
             ax.plot(x / 1000, y, color=color, lw=1.6, label=label)
         ax.set(title=title, xlabel="training step (thousands)", yscale="log")

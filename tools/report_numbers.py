@@ -42,7 +42,7 @@ def percent(value: float) -> str:
 
 def p_value(p: float) -> str:
     """As it is written after "p": "= 0.031", "< 0.001"."""
-    return "< 0.001" if p < 0.001 else f"= {p:.3f}" if p < 0.1 else f"= {p:.2f}"
+    return "< 0.001" if p < 0.001 else f"= {p:.3f}" if p < 0.2 else f"= {p:.2f}"
 
 
 def of_dataset(attempts: Path) -> dict[str, object]:
@@ -163,6 +163,9 @@ def collect(root: Path) -> dict[str, object]:
         add(path.stem, of_dataset(path))
         for meta in (root / "datasets").glob(f"*/{path.stem}/meta"):
             add(path.stem, of_episodes(meta))
+    parts = [of_dataset(p) for p in sorted((out / "attempts").glob("desk_*__*.jsonl"))]
+    if parts:  # the versions of the desk dataset share recordings: every one counted once
+        numbers |= {f"desk_recordings.{part}": sum(n[part] for n in parts) for part in ("attempts", "kept")}
     for path in sorted((root / "stores").glob("*/verify.json")):
         add(path.parent.name, of_store(path))
     for path in sorted(p for p in (out / "policies").glob("*/policy.json") if p.parent.name != "act_smoke"):
@@ -190,6 +193,14 @@ def collect(root: Path) -> dict[str, object]:
             if isinstance(value, float) and (key.endswith(".p") or path.stem.startswith("replay_")):  # a probability, or centimetres
                 value = p_value(value) if key.endswith(".p") else f"{value:.2f}"
             numbers[key] = value
+    routes = out / "analysis" / "routes.json"
+    if routes.is_file():  # starts from which one policy goes around the tablet and straight over the towel
+        rows = {r["evaluation"]: {x["episode"]: x for x in r["rows"]} for r in json.loads(routes.read_text())}
+        for policy in {name.split("__")[0] for name in rows}:
+            tablet, towel = rows.get(f"{policy}__tablet"), rows.get(f"{policy}__towel")
+            if tablet and towel:
+                numbers[f"{policy}.both.starts"] = len(tablet.keys() & towel.keys())
+                numbers[f"{policy}.both.done"] = sum(tablet[k]["status"] == "succeeded" and towel[k]["class"] == "straight" for k in tablet.keys() & towel.keys())
     return numbers | derived(numbers)
 
 
@@ -203,11 +214,9 @@ def derived(n: dict[str, object]) -> dict[str, object]:
         first = n.get(f"act_cup_v2_nodrop__{evaluation}.first_25")
         if first is not None:
             more[f"horizon.h{actions}"] = first
-    for expert, dataset in (("course", "cup_v1"), ("paced", "cup_v2")):  # cups that start at least 0.29 m apart
-        far = [k for k in range(5) if n.get(f"expert_audit.{dataset}.by_distance.{k}.from", 0) >= 0.29]
-        if far:
-            good, tried = (sum(n[f"expert_audit.{dataset}.by_distance.{k}.{part}"] for k in far) for part in ("success", "attempts"))
-            more[f"audit.{expert}_far"] = f"{good} of {tried}"
+    for expert, dataset in (("course", "cup_v1"), ("paced", "cup_v2")):  # cups that start more than 0.29 m apart
+        if f"expert_audit.{dataset}.far.attempts" in n:
+            more[f"audit.{expert}_far"] = f"{n[f'expert_audit.{dataset}.far.success']} of {n[f'expert_audit.{dataset}.far.attempts']}"
     for policy in sorted({key.split("__")[0] for key in n if key.startswith("act_desk_v") and "__" in key}):
         known = KNOWN_SCENES.get(policy.removeprefix("act_desk_").split(".")[0], ())
         done = [e for e in known if f"{policy}__{e}.episodes" in n]

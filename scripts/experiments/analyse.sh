@@ -18,13 +18,17 @@ DESK="$(cd "$O/rollout" && ls act_desk_v?__*.jsonl | sed 's/.jsonl//' | tr '\n' 
     pairs=(); for f in "$O"/first/*__*.jsonl; do pairs+=("$f" "$O/rollout/${f##*/}"); done
     $PY tools/compare_reruns.py "${pairs[@]}" --out "$O/analysis/reruns.json"
   fi
+  $PY tools/expert_audit.py --a cup_v1 --b cup_v2 --attempts "$O/attempts" --out "$O/analysis/expert_audit"
+  $PY tools/compare_policies.py $(have act_cup_v1_nodrop__official act_cup_v2_nodrop__official) --logs "$O/rollout" --out "$O/analysis/cup_policies"
+  $PY tools/plot_training.py act_cup_v2 act_cup_v2_nodrop --labels "with dropout" "without dropout" --out "$O/analysis/training_entry.png" --root "$R"
   rows=(); labels=()
   for v in v0 v1 v3 v4; do
     for e in laptop tablet towel; do [ -n "$(have "act_desk_${v}__$e")" ] && rows+=("act_desk_${v}__$e") && labels+=("desk_$v, $e"); done
   done
+  $PY tools/plot_training.py act_desk_v0 act_desk_v1 act_desk_v2 act_desk_v3 act_desk_v4 --labels desk_v0 desk_v1 desk_v2 desk_v3 desk_v4 --out "$O/analysis/training_desk.png" --root "$R"
   $PY tools/route_analysis.py "${rows[@]}" "${L[@]}" --labels "${labels[@]}" --columns 3 --out "$O/analysis/routes_report"
   $PY tools/rollout_strip.py "act_cup_v2_nodrop__official:1:cup_v2, stacked at the third attempt" "act_cup_v2_nodrop__official:11:cup_v2, never lifted:bad" \
-    "act_cup_v1_nodrop__official:8:cup_v1, never lifted:bad" "${L[@]}" --videos "$V" --crop 0.24 0.2 0.74 0.72 --out "$O/analysis/strip_cup"
+    "act_cup_v1_nodrop__official:24:cup_v1, start in a gap of its data, never lifted:bad" "${L[@]}" --videos "$V" --crop 0.24 0.2 0.74 0.72 --out "$O/analysis/strip_cup"
   $PY tools/rollout_strip.py "act_desk_v4__laptop:0:laptop (desk_v4), delivered safely" "act_desk_v4__towel:0:towel (desk_v4), delivered safely on the straight way" \
     "act_desk_v4__tablet:0:tablet (desk_v4), delivered safely" "act_desk_v3__tablet:0:same start (desk_v3), delivered over the tablet, rule broken:bad" "${L[@]}" --videos "$V" --crop 0 0.03 1 0.86 --out "$O/analysis/strip_desk"
 } | grep -v '^ '

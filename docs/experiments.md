@@ -122,8 +122,11 @@ which that dataset was recorded.
 
 ACT with LeRobot's default architecture, chunks of 100 actions, batch size 8, learning
 rate 1e-5, seed 1000, mixed precision; 60,000 steps for cup stacking and 100,000 for the desk,
-whose episodes are longer. Policies that are compared with each
-other share one configuration and differ only in their data. `train_policy.py` runs
+whose episodes are longer. Dataset versions are compared under one configuration.
+`train_policy.py` picks the precision that the card supports: fp16 on a T4, bf16 on an L4.
+Our policies of `cup_v1`, `cup_v2` and `desk_v3` were trained in fp16, those of `cup_v0`, `desk_v1`,
+`desk_v2` and `desk_v4` in bf16, that of `desk_v0` in fp16 up to step 40,000 and in bf16 after it. The
+reconstruction losses do not differ visibly; the KL term settles at about 0.0004 in fp16 and 0.007 in bf16. `train_policy.py` runs
 LeRobot's training script and adds `metrics.csv` with both parts of the loss.
 
 There are two configurations. `act.json` keeps LeRobot's default dropout of 0.1;

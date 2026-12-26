@@ -31,6 +31,8 @@ NEAR = 0.06
 HOLDING = (0.012, 0.033)
 """Mean finger opening while something is held (m). With a cup it is 0.025 and with the mug 0.024; empty fingers close to 0
 and open to 0.04."""
+RETRY = 60
+"""A grasp that begins this many steps after the first one is a new attempt (1 s)."""
 PROTECTED = ("laptop", "keyboard", "tablet")
 """Items of the spill-safe task that the mug must not pass over (``electronic`` in the task's ``geometry.py``)."""
 
@@ -104,7 +106,7 @@ def classify(trace: dict, carried: str, target: str) -> tuple[str, dict]:
         # How often the fingers were told to close, and how far the hand was from the object the first time (0.25 s later, seen from above).
         "closings": len(closings), "first_grasp_offset": None,
         # The object was lifted by a grasp that began at least a second after the first one: the first one had missed.
-        "second_grasp": bool(lifted.any() and (before := closings[closings <= np.argmax(lifted)]).size and before[-1] - before[0] >= 60),
+        "second_grasp": bool(lifted.any() and (before := closings[closings <= np.argmax(lifted)]).size and before[-1] - before[0] >= RETRY),
     }
     if len(closings):
         k = min(int(closings[0]) + 15, len(c) - 1)

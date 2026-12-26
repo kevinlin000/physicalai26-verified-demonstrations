@@ -54,7 +54,12 @@ and `verify` need only a dataset, `store.py compare` and the tools in `tools/` o
   the same seed can differ in the last digits, and a close episode can end differently. A repeated
   evaluation should therefore be compared by its rate and by the paired table, not file by file.
 
-To measure this on your own machine, evaluate one policy twice under two names and compare the two logs:
+**What the results do not show.** Every policy was trained once, with one seed, so the tests compare two checkpoints and not two ways of
+training. Two kinds of GPU were used in different precision ([Experiments](experiments.md) §5); set `"mixed_precision"` in `configs/training/*.json` to
+avoid that. Results on seed 42 influenced three decisions: training without dropout, 100 instead of 50 executed actions for the desk (then chosen
+on seed 7), and the recording of `desk_v4`. The *p* values are not corrected for the number of comparisons.
+
+To measure repeatability on your own machine, evaluate one policy twice under two names and compare the two logs:
 
 ```bash
 python scripts/experiments/evaluate_policy.py --name act_cup_v2__again --task eval/cup_stacking_eval.py --checkpoint outputs/policies/act_cup_v2 --episodes 25

@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from failure_analysis import LIFTED, NEAR, load_trace, read_evaluation, xyz  # noqa: E402
+from failure_analysis import LIFTED, NEAR, RETRY, load_trace, read_evaluation, xyz  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STEPS_PER_SECOND = 60
@@ -33,6 +33,10 @@ def moments(trace: dict[str, np.ndarray], carried: str, target: str) -> list[tup
     apart = np.linalg.norm(way[:, :2] - goal[:, :2], axis=1)
     half = int(np.argmax(apart < apart[0] / 2)) if (apart < apart[0] / 2).any() else (first + last) // 2
     over = int(np.argmax(lifted & (apart < NEAR))) if (lifted & (apart < NEAR)).any() else (half + last) // 2
+    closed = trace["action_7"] < 0
+    closings = np.flatnonzero(closed & ~np.concatenate([[False], closed[:-1]]))
+    if len(closings) and first - closings[0] > RETRY:  # it closed its fingers long before the lift: show this attempt instead of the way
+        return [("start", 0), ("first attempt", min(int(closings[0]) + 15, first)), ("lifted", first), ("above the target", over), ("end", last)]
     return [("start", 0), ("lifted", first), ("half way", half), ("above the target", over), ("end", last)]
 
 
