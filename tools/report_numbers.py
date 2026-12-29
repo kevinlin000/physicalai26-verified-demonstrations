@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from compare_policies import check_same_episodes, outcomes, read  # noqa: E402
+from failure_analysis import PROTECTED  # noqa: E402
 from stats import mcnemar_exact, paired_table, wilson  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -119,6 +120,28 @@ def of_policy(folder: Path) -> dict[str, object]:
     return numbers
 
 
+NEAR = 0.50  # m in front of the robot's base
+
+
+def never_lifted(failures: Path, numbers: dict[str, object]) -> dict[str, object]:
+    """The two trainings on desk_v1, from the same starts with tablet, towel and laptop: how often the mug was not picked up, and where it stood then."""
+    if not failures.is_file():
+        return {}
+    rows = {x["evaluation"]: x["rows"] for x in json.loads(failures.read_text())}
+    if not all(f"act_desk_v1_s2__{e}" in rows for e in ("tablet", "towel", "laptop")):
+        return {}
+    more: dict[str, object] = {}
+    for policy in ("act_desk_v1", "act_desk_v1_s2"):
+        starts = [r for e, n in (("tablet", 50), ("towel", 25), ("laptop", 25)) for r in rows[f"{policy}__{e}"] if r["episode"] < n]
+        near = [r for r in starts if r["start"]["mug"][0] < NEAR]
+        more |= {f"seeds.{policy}.{name}": sum(r.get("class") == "never lifted" for r in some) for name, some in (("never_lifted", starts), ("never_lifted_near", near))}
+        more |= {f"seeds.{policy}.episodes": len(starts), f"seeds.{policy}.near": len(near)}
+        # at the towel, of those that moved the mug at all, how many made the needless detour
+        carried = numbers.get(f"routes.{policy}__towel.episodes", 0) - numbers.get(f"routes.{policy}__towel.classes.not there", 0)
+        more[f"seeds.{policy}.towel_carried"] = carried
+    return more
+
+
 def of_rollout(episodes: dict[int, dict]) -> dict[str, object]:
     numbers: dict[str, object] = {"episodes": len(episodes)}
     for measure, by_episode in outcomes(episodes).items():
@@ -127,7 +150,7 @@ def of_rollout(episodes: dict[int, dict]) -> dict[str, object]:
         if set(range(25)) <= by_episode.keys():
             numbers[f"{name}first_25"] = sum(by_episode[k] for k in range(25))
         numbers |= {f"{name}successes": good, f"{name}failures": len(by_episode) - good, f"{name}rate": percent(good / len(by_episode)), f"{name}low": percent(low), f"{name}high": percent(high)}
-    if deepest := [-t["min_clearance"] for r in episodes.values() for by_item in r["factors"].get("transport", {}).values() for item, t in by_item.items() if item != "towel"]:
+    if deepest := [-t["min_clearance"] for r in episodes.values() for by_item in r["factors"].get("transport", {}).values() for item, t in by_item.items() if item in PROTECTED]:
         numbers["overlap_mm"] = f"{max(0.0, 1000 * max(deepest)):.0f}"  # how far the mug's footprint reached over a device's, at worst
         numbers["grazed"] = sum(0 < d < 0.01 for d in deepest)  # rollouts that broke the rule by less than a centimetre
     return numbers
@@ -177,10 +200,10 @@ def collect(root: Path) -> dict[str, object]:
         compared = out / "compare" / f"{name}.json"
         if compared.is_file():
             add(name, of_compare(compared))
-    shifts = [item["obstacle_shift"] for name, log in logs.items() if name.startswith("act_desk_") for record in log[1].values()
+    shifts = [item["obstacle_shift"] for name, log in logs.items() if name.startswith("act_desk_") and "_s2__" not in name for record in log[1].values()
               for item in record["factors"].get("transport", {}).get("mug", {}).values()]
     if shifts:
-        numbers["desk.max_shift_mm"] = f"{math.ceil(1e4 * max(shifts)) / 10:.1f}"  # rounded up: "not more than"
+        numbers["desk.max_shift_mm"] = f"{math.ceil(1e4 * max(shifts)) / 10:.1f}"  # of the first trainings; rounded up: "not more than"
     for (a, log_a), (b, log_b) in combinations(logs.items(), 2):
         rules = [(log[0].get("request") or {}).get("task_sha256") for log in (log_a, log_b)]
         if any(log_a[0].get(k) != log_b[0].get(k) for k in ("eval_file", "eval_sha256", "seed")) or log_a[1].keys() != log_b[1].keys() or (None not in rules and rules[0] != rules[1]):
@@ -208,6 +231,15 @@ def collect(root: Path) -> dict[str, object]:
                 both = [k for k in tablet.keys() & towel.keys() if tablet[k]["status"] == "succeeded" and towel[k]["class"] == "straight"]
                 numbers[f"{policy}.both.done"] = len(both)
                 numbers[f"{policy}.both.delivered"] = sum(towel[k]["status"] == "succeeded" for k in both)
+    unseen = [log[1] for name, log in logs.items() if name.endswith(("__console", "__placemat")) and "_s2__" not in name]
+    if unseen:  # two objects that no dataset contains, first training
+        numbers |= {"unseen.episodes": sum(map(len, unseen)), "unseen.goal_successes": sum(sum(outcomes(e)["goal_reached"].values()) for e in unseen)}
+    if {"act_desk_v4__tablet", "act_desk_v4__console"} <= logs.keys():  # the same starts with a device of the data and with an unseen one
+        tablet, console = (outcomes(logs[f"act_desk_v4__{e}"][1])["success"] for e in ("tablet", "console"))
+        table = paired_table({k: tablet[k] for k in console}, console)
+        add("unseen.v4_tablet_console", {"only_first": table["only_a"], "only_second": table["only_b"], "p": p_value(mcnemar_exact(table["only_a"], table["only_b"]))})
+        numbers["unseen.v4_console_overlap_cm"] = f"{abs(numbers.get('routes.act_desk_v4__console.clearance_cm', 0)):.1f}"
+    numbers |= never_lifted(out / "analysis" / "failures.json", numbers)
     return numbers | derived(numbers)
 
 

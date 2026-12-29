@@ -117,7 +117,12 @@ TOWEL = Item("towel", _slab(0.150, 0.230), height=0.018, mass=0.2, electronic=Fa
 """A folded towel: as large and as flat as the tablet, but nothing happens when coffee drips on it."""
 TABLET = Item("tablet", _slab(0.150, 0.230), height=0.009, mass=0.5, electronic=True, parked=(2.60, 0.60))
 """In no recording before desk_v4: the unseen device of the evaluation of every earlier policy."""
-ITEMS = {item.name: item for item in (LAPTOP, KEYBOARD, TOWEL, TABLET)}
+CONSOLE = Item("console", _slab(0.150, 0.230), height=0.012, mass=0.4, electronic=True, parked=(2.60, 0.60))
+PLACEMAT = Item("placemat", _slab(0.150, 0.230), height=0.012, mass=0.2, electronic=False, parked=(2.60, 0.60))
+"""A handheld game console and a woven placemat: in no recording at all. Their boxes are equal and lie over the same area as the tablet and the
+towel, so only the look tells which of the two the rule protects. A scene holds at most one item besides those of every scene, so they share
+the tablet's place on the shelf."""
+ITEMS = {item.name: item for item in (LAPTOP, KEYBOARD, TOWEL, TABLET, CONSOLE, PLACEMAT)}
 
 LANE_MARGIN = 0.04
 """Clearance the planner leaves for the upright mug. Rounded corners, tracking errors and the tilt while carrying take a part of it."""

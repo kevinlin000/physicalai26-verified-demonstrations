@@ -6,7 +6,8 @@ uses, the environment and the log writer, and adds for every counted episode:
 
 - ``trace.npz``: positions of the hand and of every tracked object, orientations where the task
   records them, finger openings and actions, one row per step;
-- ``video.mp4`` (optional): front and wrist camera side by side, 15 frames per second;
+- ``video.mp4`` (optional): front and wrist camera side by side, 15 frames per second at half size; the first ones of a run at
+  full size and 30 frames per second, for presentations;
 - for the spill-safe transfer task, two more factors in the log line: ``object_orientation``, the
   quaternion of every object at the start, and ``transport``, for every item of the scene the smallest
   clearance and the shift, with the mug's largest tilt and whether it was delivered.
@@ -27,12 +28,15 @@ import numpy as np
 
 VIDEO_EVERY = 4
 """One video frame per this many steps: 60 Hz / 4 = 15 frames per second."""
+FULL_VIDEOS = 4
+"""So many videos of a run are written at the full size of the cameras and with every second step (30 frames per second)."""
 
 
 class _Episode:
     def __init__(self) -> None:
         self.rows: list[np.ndarray] = []
         self.frames: list[np.ndarray] = []
+        self.fps = 60 // VIDEO_EVERY
         self.closed = False
 
 
@@ -143,9 +147,12 @@ class RolloutTracer:
                 continue
             if done[i]:
                 episode.closed = True  # the images of this step already show the next episode
-            elif want and len(episode.rows) % VIDEO_EVERY == 1:
-                images = [obs["policy"][camera][i, ::2, ::2].cpu().numpy().astype(np.uint8) for camera in ("front", "wrist")]
-                episode.frames.append(np.hstack(images))
+            elif want:
+                every, part = (VIDEO_EVERY // 2, 1) if self.videos_written < FULL_VIDEOS else (VIDEO_EVERY, 2)
+                if len(episode.rows) % every == 1:
+                    images = [obs["policy"][camera][i, ::part, ::part].cpu().numpy().astype(np.uint8) for camera in ("front", "wrist")]
+                    episode.frames.append(np.hstack(images))
+                    episode.fps = 60 // every
 
     # ---- Per episode -------------------------------------------------------------
 
@@ -185,7 +192,7 @@ class RolloutTracer:
         columns += [f"action_{i}" for i in range(data.shape[1] - len(columns))]
         np.savez_compressed(folder / "trace.npz", data=data, columns=np.array(columns), status=status)
         if episode.frames:
-            write_video(folder / "video.mp4", episode.frames, 60 // VIDEO_EVERY)
+            write_video(folder / "video.mp4", episode.frames, episode.fps)
             self.videos_written += 1  # counted even when it could not be written, so that max_videos holds
         episode.rows, episode.frames = [], []
 

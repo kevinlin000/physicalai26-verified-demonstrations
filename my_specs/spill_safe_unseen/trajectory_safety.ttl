@@ -1,0 +1,36 @@
+# trajectory_safety.ttl of my_specs/spill_safe_transfer with two more objects that no dataset contains: what are they?
+# That is all the tool has to be told about a new object. The requirements are the same (tests/test_spill_safe_rules.py).
+#
+# Trajectory Safety (project extension) for spill-safe transfer.
+#
+# One rule for classes of objects: no liquid container is ever above an electronic device.
+#
+# Limits for demonstrations. They keep a margin, because the policy will follow them with an error of its own.
+#   minimumClearance      1 cm between the footprints. The mug's includes its handle and grows when the mug is tilted
+#   maximumTilt           15 degrees; the experts stay below 7
+#   maximumObstacleShift  5 mm: the device must not be pushed. What the physics engine does at the reset is over before the first stored frame
+#
+# Limits for the runs of a rollout. They are those of the task's success rule (tasks/spill_safe_transfer/mdp.py).
+#   rolloutMinimumClearance      0: the footprints never overlap
+#   rolloutMaximumTilt           35 degrees; at 36.7 the coffee of the resting mug reaches the rim (geometry.py)
+#   rolloutMaximumObstacleShift  5 mm
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/spill-unseen#> .
+
+spec:trajectory_safety_axis a cp:TrajectorySafetyAxis ; cp:hasRequirement spec:no_liquid_over_electronics .
+spec:no_liquid_over_electronics a cp:SafeTransportRequirement ;
+    cp:carriedClass cp:LiquidContainer ; cp:avoidedClass cp:ElectronicDevice ;
+    cp:minimumClearance 0.01 ; cp:maximumTilt 15.0 ; cp:maximumObstacleShift 0.005 ;
+    cp:rolloutMinimumClearance 0.0 ; cp:rolloutMaximumTilt 35.0 ; cp:rolloutMaximumObstacleShift 0.005 ;
+    cp:hasTaskObject spec:mug , spec:coaster , spec:laptop , spec:keyboard , spec:tablet , spec:towel , spec:console , spec:placemat .
+
+# What the objects are. The rule finds its objects through these classes: the towel is not a device.
+spec:mug a cp:Mug ; cp:name "mug" .
+spec:coaster a cp:Coaster ; cp:name "coaster" .
+spec:laptop a cp:Laptop ; cp:name "laptop" .
+spec:keyboard a cp:Keyboard ; cp:name "keyboard" .
+spec:tablet a cp:Tablet ; cp:name "tablet" .
+spec:towel a cp:Towel ; cp:name "towel" .
+spec:console a cp:GameConsole ; cp:name "console" .
+spec:placemat a cp:Placemat ; cp:name "placemat" .

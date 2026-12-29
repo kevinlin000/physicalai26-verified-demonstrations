@@ -33,7 +33,7 @@ HOLDING = (0.012, 0.033)
 and open to 0.04."""
 RETRY = 60
 """A grasp that begins this many steps after the first one is a new attempt (1 s)."""
-PROTECTED = ("laptop", "keyboard", "tablet")
+PROTECTED = ("laptop", "keyboard", "tablet", "console")
 """Items of the spill-safe task that the mug must not pass over (``electronic`` in the task's ``geometry.py``)."""
 
 NOT_GRASPED, DROPPED, MISSED, DISTURBED, HELD = "never lifted", "lost on the way", "placed beside the target", "moved the target", "still held at the end"

@@ -1,0 +1,39 @@
+{
+  "comment": "A second training of the policies of cup_v2 and cup_v1, planned on 2026-12-28 after the second training of desk_v1 had come out much worse than the first, and before any result of these two (docs/experiments.md, section 8). Another seed, both in bf16, the official evaluation.",
+  "specs": "my_specs/cup_stacking",
+  "accept_unmarked_results": true,
+  "datasets": [
+    {
+      "name": "cup_v2",
+      "from": [
+        "cup_wide_paced",
+        "cup_wide_paced_2"
+      ]
+    },
+    {
+      "name": "cup_v1",
+      "from": [
+        "cup_wide_course",
+        "cup_wide_course_2"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "name": "act_cup_v2_s2",
+      "dataset": "cup_v2",
+      "config": "configs/training/act_no_dropout_seed2.json",
+      "evaluations": [
+        {"name": "official", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 42, "action_horizon": 50}
+      ]
+    },
+    {
+      "name": "act_cup_v1_s2",
+      "dataset": "cup_v1",
+      "config": "configs/training/act_no_dropout_seed2.json",
+      "evaluations": [
+        {"name": "official", "task": "eval/cup_stacking_eval.py", "episodes": 100, "seed": 42, "action_horizon": 50}
+      ]
+    }
+  ]
+}

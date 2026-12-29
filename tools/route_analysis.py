@@ -27,6 +27,7 @@ import math
 import sys
 from collections import Counter
 from pathlib import Path
+from statistics import median
 
 import numpy as np
 
@@ -111,9 +112,13 @@ def analyse(name: str, logs: Path, traces: Path, geometry) -> dict:
         measured = [t["min_clearance"] for item, t in r["factors"].get("transport", {}).get("mug", {}).items() if item in PROTECTED]
         rows.append({"episode": r["episode"], "status": r["status"], **judge(load_trace(folders[r["episode"]]), geometry, min(measured, default=None))})
     counts = Counter(r["class"] for r in rows)
+    aside, near = [abs(r["furthest_aside"]) for r in rows], [r["min_clearance"] for r in rows if r["wanted"] != "direct"]
     return {
         "evaluation": name, "episodes": len(rows), "classes": {c: counts[c] for c in CLASSES}, "device_in_the_way": sum(r["wanted"] != "direct" for r in rows),
-        "succeeded": sum(r["status"] == "succeeded" for r in rows), "rows": rows,
+        "succeeded": sum(r["status"] == "succeeded" for r in rows),
+        # whatever the class: in how many did the mug leave the straight line, how far, and how close to the device (medians, cm)?
+        "went_aside": sum(a > DETOUR for a in aside), "aside_cm": round(100 * median(aside), 1), "clearance_cm": round(100 * median(near), 1) if near else None,
+        "rows": rows,
     }
 
 

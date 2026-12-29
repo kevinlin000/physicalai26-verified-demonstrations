@@ -1325,3 +1325,58 @@ def test_the_default_evaluation_has_the_ranges_of_the_task() -> None:
         assert a and b[: len(a)] == a, start
     assert [numbers(m) for m in re.findall(r"init_state=RigidObjectCfg.InitialStateCfg\(pos=(\([^)]*\))", task)] == [numbers(m) for m in re.findall(r"init_state.pos = (\([^)]*\))", ours)]
     assert numbers(re.search(r"reference_weights: .*", task)[0]) == numbers(re.search(r"weights=.*", ours)[0]) == [0.99, 0.01]
+
+
+def test_the_first_videos_of_a_run_have_the_full_size(tmp_path: Path) -> None:
+    import torch
+    from simulator.utils import rollout_trace
+
+    tracer = rollout_trace.RolloutTracer(tmp_path)
+    obs = {"policy": {camera: torch.zeros(1, 480, 640, 3, dtype=torch.uint8) for camera in ("front", "wrist")}}
+    going = torch.zeros(1, dtype=torch.bool)
+    for number, (shape, fps, count) in enumerate([((480, 1280, 3), 30, 20)] * rollout_trace.FULL_VIDEOS + [((240, 640, 3), 15, 10)]):
+        tracer.episodes = [rollout_trace._Episode()]
+        for _ in range(40):
+            tracer.episodes[0].rows.append(np.zeros(13, np.float32))
+            tracer._after_step((obs, None, going, going, {}))
+        episode = tracer.episodes[0]
+        assert (episode.frames[0].shape, episode.fps, len(episode.frames)) == (shape, fps, count), number
+        tracer.videos_written += 1  # save() counts it
+
+
+def test_a_repeated_part_of_an_evaluation_is_compared_by_rollout(tmp_path: Path) -> None:
+    import compare_reruns
+
+    runs = [{"status": s, "factors": {"object_position": {"mug": [0.5 + 0.01 * i, 0.3, 0.0]}}} for i, s in enumerate(("succeeded", "failed", "succeeded"))]
+    write_runs(tmp_path / "all.jsonl", runs)
+    write_runs(tmp_path / "part.jsonl", [runs[0], {**runs[1], "status": "succeeded"}])
+    result = compare_reruns.compare(tmp_path / "part.jsonl", tmp_path / "all.jsonl")
+    assert (result["episodes"], result["same_starts"], result["same_outcomes"]) == (2, 2, 1)
+    with pytest.raises(SystemExit, match="does not have"):
+        compare_reruns.compare(tmp_path / "all.jsonl", tmp_path / "part.jsonl")
+
+
+def test_how_far_the_mug_went_aside_is_counted_whatever_the_class(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import route_analysis
+
+    around, over = desk_trace([(0.5, 0.32), (0.68, 0.2), (0.68, -0.2), (0.5, -0.32)], {"tablet": (0.5, 0.0)}), desk_trace([(0.5, 0.32), (0.5, -0.32)], {"tablet": (0.5, 0.0)})
+    for trace in (around, over):
+        trace["coaster_x"][:], trace["coaster_y"][:] = 0.5, -0.32
+    monkeypatch.setattr(route_analysis, "read_evaluation", lambda *a: ([{"episode": k, "status": "succeeded", "factors": {}} for k in (0, 1)], {0: "around", 1: "over"}))
+    monkeypatch.setattr(route_analysis, "load_trace", {"around": around, "over": over}.get)
+    result = route_analysis.analyse("e", tmp_path, tmp_path, geometry)
+    assert (result["classes"]["around"], result["classes"]["above"], result["went_aside"]) == (1, 1, 1)
+
+
+def test_mugs_that_were_never_lifted_are_counted_near_and_far(tmp_path: Path) -> None:
+    import report_numbers
+
+    def rows(classes: str) -> list[dict]:  # x: never lifted, .: succeeded, o: another failure; every second mug stands near the robot
+        return [{"episode": k, "start": {"mug": [0.45 if k % 2 == 0 else 0.55, 0.3, 0.0]}, **({"class": {"x": "never lifted", "o": "rule broken"}[c]} if c != "." else {})} for k, c in enumerate(classes)]
+
+    evaluations = [{"evaluation": f"{p}__{e}", "rows": rows(c if e == "towel" else "...")} for p, c in (("act_desk_v1", "...o"), ("act_desk_v1_s2", "xx.o")) for e in ("tablet", "towel", "laptop")]
+    (tmp_path / "failures.json").write_text(json.dumps(evaluations))
+    found = report_numbers.never_lifted(tmp_path / "failures.json", {})
+    assert (found["seeds.act_desk_v1.never_lifted"], found["seeds.act_desk_v1.episodes"]) == (0, 10)
+    assert (found["seeds.act_desk_v1_s2.never_lifted"], found["seeds.act_desk_v1_s2.never_lifted_near"], found["seeds.act_desk_v1_s2.near"]) == (2, 1, 6)
+    assert report_numbers.never_lifted(tmp_path / "missing.json", {}) == {}

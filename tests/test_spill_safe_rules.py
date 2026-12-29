@@ -262,7 +262,10 @@ def test_spec_and_task_use_the_same_limits_and_classes() -> None:
     assert limit("rolloutMaximumTilt") == pytest.approx(math.degrees(geometry.MAX_TILT)) and geometry.MAX_TILT < geometry.MUG.spill_angle
     devices = subclasses(object_classes(), CP.ElectronicDevice)
     typed = {str(spec.value(o, CP.name)): spec.value(o, RDF.type) for o in spec.objects(req, CP.hasTaskObject)}
-    assert {name: typed[name] in devices for name in geometry.ITEMS} == {name: item.electronic for name, item in geometry.ITEMS.items()}
+    unseen = Graph().parse(SPILL.parent / "spill_safe_unseen" / "trajectory_safety.ttl")
+    more = {str(unseen.value(o, CP.name)): unseen.value(o, RDF.type) for o in unseen.objects(None, CP.hasTaskObject)}
+    assert typed.items() <= more.items() and set(more) - set(typed) == {"console", "placemat"}  # only the two objects that were never recorded are new
+    assert {name: more[name] in devices for name in geometry.ITEMS} == {name: item.electronic for name, item in geometry.ITEMS.items()}
     # The definition of a delivery in docs/spill_safe_transfer.md.
     assert (mdp.REST_STEPS, state.REST_GAP, state.REST_SPEED, state.REST_SPIN, state.MAX_REST_TILT) == (15, 0.003, 0.02, 0.5, pytest.approx(math.radians(10)))
 
@@ -387,10 +390,24 @@ def test_the_specs_offsets_mean_what_they_say() -> None:
         assert float(torch.minimum(closest[clear_of], closest[-clear_of]).min()) > 0, item.name
 
 
+def test_the_two_unseen_objects_differ_only_in_their_look_and_class() -> None:
+    from dataclasses import replace
+
+    console, placemat = geometry.CONSOLE, geometry.PLACEMAT
+    assert replace(console, name="placemat", mass=placemat.mass, electronic=False) == placemat and console.electronic
+    assert console.footprint == geometry.TABLET.footprint == geometry.TOWEL.footprint
+    for axis in ("scene_context", "trajectory_safety"):  # the same requirements as before, only two more names
+        old, new = ((SPILL.parent / folder / f"{axis}.ttl").read_text() for folder in ("spill_safe_transfer", "spill_safe_unseen"))
+        for text in (" , spec:console , spec:placemat", 'spec:console a cp:GameConsole ; cp:name "console" .\n', 'spec:placemat a cp:Placemat ; cp:name "placemat" .\n'):
+            assert text in new
+            new = new.replace(text, "")
+        assert new.split("#\n", 1)[1].replace("spill-unseen#", "spill#").strip() == old.strip()
+
+
 def test_evaluations_differ_only_in_the_item(monkeypatch) -> None:
     """The place of the item depends on the episode, not on its name, and it does not change when the environment is reset again."""
     places = {}
-    for name in ("laptop", "towel", "tablet", "laptop"):
+    for name in ("laptop", "towel", "tablet", "console", "placemat", "laptop"):
         torch.manual_seed(len(places))  # the simulator's own random numbers must not matter
         env = scene_of_starts(monkeypatch, 5, episodes=True)
         for i in range(5):

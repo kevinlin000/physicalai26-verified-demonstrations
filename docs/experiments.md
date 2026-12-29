@@ -102,8 +102,9 @@ scene, a crashed one is repeated alone, and the seed of a chunk of 25 attempts i
 | recording, desk | `desk_laptop_a`, `_b`, `_c` and `_c_unaware`, `desk_free`, `desk_aside`, `desk_towel`, `desk_keyboard`, `desk_tablet` | 3000–3002, 3010–3011, 3020–3023, 3030–3031, 3040–3041, 3050–3051, 3060–3061, 3070–3071 |
 | smoke test | `look_*` | 9000–9005 |
 | training | `configs/training/*.json` | 1000 |
-| reported evaluations | `eval/*_eval.py` | 42 |
-| validation: everything that is chosen by looking at rollouts | `eval/cup_stacking_eval.py` | 7 |
+| reported evaluations; three decisions were prompted by them, see below | `eval/*_eval.py` | 42 |
+| validation: the number of actions per prediction was chosen here | `eval/cup_stacking_eval.py`, `eval/spill_safe_transfer_eval.py` | 7 |
+| a look at the tablet with 100 actions, nothing chosen | `eval/spill_safe_transfer_tablet_eval.py` | 7 |
 
 One recording seed belongs to one chunk of 25 attempts. `desk_laptop_c` and `desk_laptop_c_unaware` share their seeds
 on purpose: same starts, another demonstrator.
@@ -165,7 +166,8 @@ python scripts/experiments/evaluate_policy.py --name act_desk_v3__diag_s7_h50 --
 python scripts/experiments/evaluate_policy.py --name act_desk_v3__diag_s7_h100 --task eval/spill_safe_transfer_eval.py --checkpoint $P --episodes 10 --seed 7 --action_horizon 100
 ```
 
-The other `_h50` runs use the evaluation files of their scenes (25 episodes, 50 for the tablet).
+`act_desk_v3__diag_tablet_s7_h100` is the third command with `eval/spill_safe_transfer_tablet_eval.py`. The other `_h50` runs use the evaluation files of their
+scenes (25 episodes, 50 for the tablet).
 
 Measured on a T4: 0.53 s per step in full precision, 0.28 s in mixed precision, and
 0.50 s in mixed precision with batch size 16, so a larger batch saves nothing.
@@ -197,7 +199,55 @@ two policies is therefore a statement about these two checkpoints first.
 | `tools/light_probe.py` | do parallel environments change the images? |
 | `tools/check_desk_smoke.py` | does the simulator do what the desk task says? |
 
-## 7. Changes to provided files
+## 7. Second training and unseen objects (planned before the runs)
+
+Written on 2026-12-27, before any of these results existed. Two questions were left open by the evaluations above, and
+`configs/plans/seeds.json` answers both.
+
+**Does the result depend on one training?** `desk_v1`, `desk_v2` and `desk_v4` are trained a second time with seed 2000 instead of 1000 and
+always in bf16 (`act_no_dropout_seed2.json`; the first three were trained in bf16 as well). The policies are called `act_desk_v?_s2`. They start from the
+same places as the first ones: 50 with the tablet, the first 25 in the other scenes. What counts as a repetition of the main result:
+
+1. with the tablet, the second policy of `desk_v1` succeeds more often than that of `desk_v2` (paired McNemar test, p < 0.05), and
+2. the second policy of `desk_v4` succeeds more often than that of `desk_v2` (the same test).
+
+Both trainings are reported, whatever comes out.
+
+**Has the policy learned "device", or three devices?** A handheld game console and a woven placemat are in no dataset. They have the same
+box, 15 by 23 by 1.2 cm, over the same area as the tablet and the towel, and stand at the same places, so only the look differs. The
+rule protects the console and not the placemat. 25 starts each, for the policies of `desk_v1` (one device, always around), `desk_v2` (one
+device and scenes with a free way) and `desk_v4` (three devices). How the outcome will be read, by the way of the mug (`tools/route_analysis.py`):
+
+| Console | Placemat | Reading |
+|---|---|---|
+| around | straight | the policy treats unseen objects as their class; its data shows more than single objects |
+| around | detour | it goes around whatever it does not know |
+| over it | straight | it knows the devices of its data and nothing more |
+| over it | detour | the look of single objects decides, in a way that we cannot name |
+
+We expect the first policy to go around both and the second to cross both. For `desk_v4` we do not know.
+
+**Results** (written afterwards, numbers from `results/`). Second training at the tablet: `act_desk_v1_s2` 10, `act_desk_v2_s2` 0, `act_desk_v4_s2` 40 of 50, so both comparisons came out as before
+(10 to 0, p = 0.002; 40 to 0, p < 0.001). Console, safe: `act_desk_v1` 17, `act_desk_v2` 0, `act_desk_v4` 10 and `act_desk_v4_s2` 10 of 25. Placemat, detours: 20, 19, 21 and 22 of 25.
+By the table above, `desk_v1` goes around whatever is there, and for `desk_v2` and `desk_v4` the look of the single object decides in a way that we cannot name.
+
+## 8. A second training of the cup policies (planned before the runs)
+
+Written on 2026-12-28 at 21:35, after the second training of `desk_v1` and before any result of this section. That training had the same data, the same
+settings and nearly the same final loss as the first, and yet its policy often misses the mug when it stands close to the robot: 10 instead of 41 of 50 safe deliveries
+with the tablet. So one training can differ much from another, and the step from 69 (`cup_v1`) to 93 of 100 (`cup_v2`) rests on one training each.
+
+`configs/plans/cup_seeds.json` therefore trains both a second time, as `act_cup_v1_s2` and `act_cup_v2_s2`: seed 2000 instead of 1000, both in bf16 on the same kind
+of GPU (the first two ran in fp16), 60,000 steps, no dropout, 50 actions per prediction, the official evaluation (100 starts, seed 42).
+
+- The step counts as repeated if `act_cup_v2_s2` succeeds more often than `act_cup_v1_s2` (paired McNemar test, p < 0.05).
+- If not, we say that the step cannot be told from the chance of a training.
+- Both results are reported, whatever comes out, and no training is added after them.
+
+**Results** (written afterwards). `act_cup_v2_s2` 93, `act_cup_v1_s2` 65 of 100; 32 starts were solved only by the first and 4 only by the second (p < 0.001), so the step was repeated.
+All 31 starts that `act_cup_v1_nodrop` failed were failed by `act_cup_v1_s2` too; `act_cup_v2_nodrop` and `act_cup_v2_s2` have no failed start in common.
+
+## 9. Changes to provided files
 
 | File | Change | Why |
 |---|---|---|

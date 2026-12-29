@@ -1,0 +1,48 @@
+# scene_context.ttl of my_specs/spill_safe_transfer with two more objects that no dataset contains: what are they?
+# That is all the tool has to be told about a new object. The requirements are the same (tests/test_spill_safe_rules.py).
+#
+# Scene Context (VB-ISC, project extension) for spill-safe transfer.
+#
+# The right way depends on what stands between mug and coaster. A policy can learn that only from data that shows
+# every kind of situation:
+#
+#   a device is in the way      go around it. Two kinds of device, so that "device" is more than "laptop"
+#   a textile is in the way     go straight over it
+#   nothing is in the way       go straight
+#
+# At least 30 episodes for each: the same order as the 50 demonstrations with which the ACT paper trained a whole task,
+# and grasping and placing are shown by all episodes together.
+#
+# maximumOffset  the narrowest item, the keyboard, reaches 5.7 cm from its centre along the desk, the mug's body 2.9 cm
+#                from its axis. An item up to 7 cm from the straight way is therefore always below the mug on that way.
+# minimumOffset  the laptop's lid leans out to 13.4 cm from its centre. From 22 cm on, the straight way misses every item.
+# Both hold for every turn of mug and item and every direction of the way in the task's start ranges
+# (tests/test_spill_safe_rules.py). In between it depends on the object, so such an episode counts for no requirement.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/spill-unseen#> .
+
+spec:scene_context_axis a cp:SceneContextAxis ;
+    cp:hasRequirement spec:device_on_the_way , spec:textile_on_the_way , spec:way_free .
+
+spec:device_on_the_way a cp:BlockedWayRequirement ;
+    cp:carriedObject "mug" ; cp:goalObject "coaster" ; cp:maximumOffset 0.07 ;
+    cp:betweenClass cp:ElectronicDevice ; cp:minKinds 2 ; cp:minEpisodes 30 ;
+    cp:hasTaskObject spec:laptop , spec:keyboard , spec:tablet , spec:towel , spec:console , spec:placemat .
+
+spec:textile_on_the_way a cp:BlockedWayRequirement ;
+    cp:carriedObject "mug" ; cp:goalObject "coaster" ; cp:maximumOffset 0.07 ;
+    cp:betweenClass cp:Textile ; cp:minKinds 1 ; cp:minEpisodes 30 ;
+    cp:hasTaskObject spec:laptop , spec:keyboard , spec:tablet , spec:towel , spec:console , spec:placemat .
+
+spec:way_free a cp:FreeWayRequirement ;
+    cp:carriedObject "mug" ; cp:goalObject "coaster" ; cp:minimumOffset 0.22 ; cp:minEpisodes 30 ;
+    cp:hasTaskObject spec:laptop , spec:keyboard , spec:tablet , spec:towel , spec:console , spec:placemat .
+
+# What the objects are. The tablet appears only in an evaluation.
+spec:laptop a cp:Laptop ; cp:name "laptop" .
+spec:keyboard a cp:Keyboard ; cp:name "keyboard" .
+spec:tablet a cp:Tablet ; cp:name "tablet" .
+spec:towel a cp:Towel ; cp:name "towel" .
+spec:console a cp:GameConsole ; cp:name "console" .
+spec:placemat a cp:Placemat ; cp:name "placemat" .

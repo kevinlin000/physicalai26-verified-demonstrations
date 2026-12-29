@@ -1,0 +1,15 @@
+{
+  "comment": "act_no_dropout.json with another seed and a fixed precision: the second training of the desk policies (docs/experiments.md, section 7).",
+  "policy": {
+    "type": "act",
+    "chunk_size": 100,
+    "n_action_steps": 100,
+    "dropout": 0.0
+  },
+  "batch_size": 8,
+  "steps": 60000,
+  "save_freq": 20000,
+  "log_freq": 100,
+  "seed": 2000,
+  "mixed_precision": "bf16"
+}

@@ -2,7 +2,7 @@
 
     python tools/compare_reruns.py outputs/first/act_desk_v2__free.jsonl outputs/rollout/act_desk_v2__free.jsonl [more pairs] --out outputs/analysis/reruns.json
 
-Compares pairs of rollout logs with the same request: are the starts the same, is the outcome of every rollout the same, and how far apart are the smallest
+Compares pairs of rollout logs with the same request (the first may hold only some of the rollouts): are the starts the same, is the outcome of every rollout the same, and how far apart are the smallest
 clearances and the largest tilts of the same rollout? The policy's input are rendered images, so its motion can differ although the start does not.
 """
 
@@ -21,8 +21,8 @@ START = ("object_position", "object_orientation", "object_color", "object_refere
 
 def compare(first: Path, second: Path) -> dict:
     (_, a), (_, b) = read(first), read(second)
-    if a.keys() != b.keys():
-        raise SystemExit(f"{first} and {second} have other rollouts")
+    if not a.keys() <= b.keys():
+        raise SystemExit(f"{first} has rollouts that {second} does not have")
     starts = sum(all(a[k]["factors"].get(f) == b[k]["factors"].get(f) for f in START) for k in a)
     apart = {"min_clearance": 0.0, "max_tilt": 0.0}
     for k in a:

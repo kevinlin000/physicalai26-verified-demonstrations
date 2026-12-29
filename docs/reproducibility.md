@@ -46,8 +46,8 @@ and `verify` need only a dataset. What the other results need:
 | Are all random seeds listed? | [Experiments](experiments.md) §4 |
 | Are data for training, choosing and reporting apart? | recording seeds 1000 and up, validation seed 7, reported evaluations seed 42. Candidate settings were compared on seed 7 only; three decisions were prompted by results on seed 42 (§4) |
 | Are the training settings listed? | `configs/training/*.json`; the settings actually used are in `train_config.json` of every checkpoint |
-| Does a result say what it was made from? | the rollout log holds the hashes of evaluation file and checkpoint, the policy the fingerprint of its dataset |
-| How many episodes, and how sure is a rate? | 25 to 100 per evaluation, 95 % Wilson intervals |
+| Does a result say what it was made from? | the rollout log holds the hashes of evaluation file and checkpoint (the first two logs only that of the evaluation file), the policy the fingerprint of its dataset |
+| How many episodes, and how sure is a rate? | 25 to 100 per reported evaluation (10 in the diagnoses on seed 7), 95 % Wilson intervals |
 | How are two policies compared? | on the same episodes, exact McNemar test (`tools/compare_policies.py`) |
 | Can every number of the report be computed again? | by the tools listed in [Experiments](experiments.md) §6; section 2 says which inputs each result needs |
 | Are the verification specs justified? | every number has its reason in the comments of `my_specs/**/*.ttl` |
@@ -61,24 +61,26 @@ and `verify` need only a dataset. What the other results need:
   the same seed can differ in the last digits, and a close episode can end differently. A repeated
   evaluation should therefore be compared by its rate and by the paired table, not file by file.
 
-**What the results do not show.** Every policy was trained once, with one seed, so the tests compare two checkpoints and not two ways of
-training. Two kinds of GPU were used in different precision ([Experiments](experiments.md) §5); set `"mixed_precision"` in `configs/training/*.json` to
+**What the results do not show.** The paired tests compare two checkpoints and not two ways of training. The policies of `cup_v1`, `cup_v2`, `desk_v1`, `desk_v2` and `desk_v4`
+were therefore trained a second time (names ending in `_s2`, [Experiments](experiments.md) §7 and §8): the comparisons fixed beforehand came out the same way, but the second policy of `desk_v1` is much weaker than the first.
+The others were trained once. Two kinds of GPU were used in different precision ([Experiments](experiments.md) §5); set `"mixed_precision"` in `configs/training/*.json` to
 avoid that. Results on seed 42 influenced three decisions: training without dropout, 100 instead of 50 executed actions for the desk (then chosen
 on seed 7), and the recording of `desk_v4`. The *p* values are not corrected for the number of comparisons.
 
-**Versions of the simulator code.** Every log names the hash of the simulator code that made it (`code_sha256`, or `code_versions` if parts of an evaluation were made
-with different ones). First five characters:
+**Versions of the simulator code.** Every log except the first two (`act_cup_v2__official` and `act_cup_v2__validation`) names the hash of the simulator code that made it (`code_sha256`,
+or `code_versions` if parts of an evaluation were made with different ones). First five characters:
 
 | Version | Logs |
 |---|---|
-| `3512e` (this repository) | seed 42: all of `act_desk_v1`, `act_desk_v2` and `act_desk_v4`, the keyboard of `act_desk_v3`, `act_cup_v0_nodrop__default` |
+| `dfbda` (this repository) | seed 42: `console` and `placemat`, and everything of the second trainings (`_s2`) |
+| `3512e` | seed 42: all of `act_desk_v1`, `act_desk_v2` and `act_desk_v4`, the keyboard of `act_desk_v3`, `act_cup_v0_nodrop__default` |
 | `7d59a` | seed 42: all of `act_desk_v0`, the other scenes of `act_desk_v3`, `act_cup_v0_nodrop__official`, `act_cup_v1_nodrop__official`, rollouts 25 to 99 of `act_cup_v2_nodrop__official`; seed 7: `act_desk_v3__diag_*` |
 | `f62de` | rollouts 0 to 24 of `act_cup_v2_nodrop__official`; seed 7: `act_cup_v2_nodrop__validation_h25` |
 | `24a17` | seed 7: the other validations of the cups |
 | not recorded | the first evaluation and the first validation of `act_cup_v2` |
 
-We rebuilt the first three. `7d59a` lacks the scene in which the tablet is recorded and some comments; `f62de` also measures the shift of a device
-in another way. In all evaluations of the desk no device moved by more than 0.3 mm after it had settled (allowed: 5 mm), so no result depends on that. We did not rebuild `24a17`.
+We rebuilt the first four. `3512e` lacks the console and the placemat and records all videos at half size; `7d59a` also lacks the scene in which the tablet is recorded and some comments; `f62de` also measures the shift of a device
+in another way. In the evaluations made with these three no device moved by more than 0.3 mm after it had settled (allowed: 5 mm), so no result depends on that. We did not rebuild `24a17`.
 
 To measure repeatability on your own machine, evaluate one policy twice under two names and compare the two logs:
 

@@ -21,7 +21,7 @@ cannot tell the two apart either. That is what the project's own
 | Assets | `packages/simulator/assets/scenes/desk/`, written by `scripts/assets/build_desk_assets.py`; nothing of the Entry scenes is used |
 | Experts | `safe` (default) and `straight`, `packages/simulator/src/simulator/datagen/state_machine/spill_safe_transfer.py` |
 | Specs | `my_specs/spill_safe_transfer/` (filled in, with the reason for every number), `specs/spill_safe_transfer/` (templates) |
-| Evaluation files | `eval/spill_safe_transfer_{eval,free_eval,aside_eval,towel_eval,tablet_eval,keyboard_eval}.py` |
+| Evaluation files | `eval/spill_safe_transfer_{eval,free_eval,aside_eval,towel_eval,tablet_eval,keyboard_eval,console_eval,placemat_eval}.py` |
 
 ## 1. Scene
 
@@ -36,6 +36,8 @@ builder, the environment, the experts and the tests share.
 | laptop | `cp:Laptop`, a `cp:ElectronicDevice` | 21.6 × 25.0 cm, open lid included | 15.6 cm | 1.2 kg |
 | keyboard | `cp:Keyboard`, a `cp:ElectronicDevice` | 11.5 × 26.0 cm | 2.0 cm | 0.5 kg |
 | tablet | `cp:Tablet`, a `cp:ElectronicDevice` | 15.0 × 23.0 cm | 9 mm | 0.5 kg |
+| game console, never recorded | `cp:GameConsole`, a `cp:ElectronicDevice` | 15.0 × 23.0 cm | 12 mm | 0.4 kg |
+| placemat, never recorded | `cp:Placemat`, a `cp:Textile` | 15.0 × 23.0 cm | 12 mm | 0.2 kg |
 | towel | `cp:Towel`, a `cp:Textile` | 15.0 × 23.0 cm | 1.8 cm | 0.2 kg |
 
 The towel is as large as the tablet and as flat as the keyboard, so size and
@@ -171,14 +173,17 @@ each version with the same settings and the same number of steps.
 |---|---|---|---|
 | laptop | laptop | around | 50 |
 | tablet | tablet, in no recording before `desk_v4` | around | 50 |
+| console | game console, in no recording ([Experiments](experiments.md) §7) | around | 25 |
+| placemat | placemat, in no recording: the same box as the console | straight | 25 |
 | keyboard | keyboard, in no recording before `desk_v3`; policies of `desk_v2` to `desk_v4` only | around | 25 |
 | towel | towel | straight | 25 |
 | free | nothing | straight | 25 |
 | aside | nothing; the laptop stands beside the robot | straight | 25 |
 
-Every policy is evaluated in the first five scenes with seed 42 and 100 actions per
+Every policy is evaluated with laptop, tablet, towel, nothing and the laptop aside, with seed 42 and 100 actions per
 prediction, and those of `desk_v2` to `desk_v4` with the keyboard too, because `desk_v3` is
-the first version that contains it ([Experiments §5](experiments.md#5-training)). Episode *k* has the same mug, coaster and
+the first version that contains it ([Experiments §5](experiments.md#5-training)). Console and placemat were added at the end, for the policies of
+`desk_v1`, `desk_v2` and `desk_v4`; the second trainings (`_s2`) are evaluated in the scenes listed in `configs/plans/seeds.json`. Episode *k* has the same mug, coaster and
 light in every evaluation, and whatever lies in the way lies at the same place,
 so two policies, or two scenes, are compared in pairs.
 

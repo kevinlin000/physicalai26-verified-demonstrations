@@ -31,12 +31,14 @@ cp:Laptop a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Laptop
 cp:Keyboard a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Keyboard"@en .
 cp:Tablet a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Tablet"@en .
 cp:Phone a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Phone"@en .
+cp:GameConsole a owl:Class ; rdfs:subClassOf cp:ElectronicDevice ; rdfs:label "Game console"@en .
 
 cp:Textile a owl:Class ;
     rdfs:subClassOf cp:TaskObject ;
     rdfs:label "Textile"@en ;
     rdfs:comment "Cloth. A few drops of liquid do no harm to it."@en .
 cp:Towel a owl:Class ; rdfs:subClassOf cp:Textile ; rdfs:label "Towel"@en .
+cp:Placemat a owl:Class ; rdfs:subClassOf cp:Textile ; rdfs:label "Placemat"@en .
 
 cp:Coaster a owl:Class ;
     rdfs:subClassOf cp:TaskObject ;

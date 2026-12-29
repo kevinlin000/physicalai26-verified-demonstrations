@@ -1,0 +1,104 @@
+{
+  "comment": "Two additions, planned on 2026-12-27 before any of their results (docs/experiments.md, section 7). (1) Two objects that no dataset contains, a game console and a placemat with the same box, for the policies of desk_v1, desk_v2 and desk_v4. (2) A second training of these three policies with another seed, all in bf16, evaluated from the first starts of the same evaluations. Order: what is most worth having comes first, so the plan can be stopped at any time.",
+  "specs": "my_specs/spill_safe_transfer",
+  "datasets": [
+    {
+      "name": "desk_v2",
+      "from": [
+        "desk_laptop_a",
+        "desk_laptop_b",
+        "desk_towel",
+        "desk_free",
+        "desk_aside"
+      ]
+    },
+    {
+      "name": "desk_v1",
+      "from": [
+        "desk_laptop_a",
+        "desk_laptop_b",
+        "desk_laptop_c"
+      ]
+    },
+    {
+      "name": "desk_v4",
+      "from": [
+        "desk_laptop_a",
+        "desk_keyboard",
+        "desk_towel",
+        "desk_free",
+        "desk_aside",
+        "desk_tablet"
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "name": "act_desk_v4",
+      "dataset": "desk_v4",
+      "config": "configs/training/act_no_dropout.json",
+      "steps": 100000,
+      "evaluations": [
+        {"name": "console", "task": "eval/spill_safe_transfer_console_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "placemat", "task": "eval/spill_safe_transfer_placemat_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}
+      ]
+    },
+    {
+      "name": "act_desk_v2",
+      "dataset": "desk_v2",
+      "config": "configs/training/act_no_dropout.json",
+      "steps": 100000,
+      "evaluations": [
+        {"name": "console", "task": "eval/spill_safe_transfer_console_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "placemat", "task": "eval/spill_safe_transfer_placemat_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}
+      ]
+    },
+    {
+      "name": "act_desk_v1",
+      "dataset": "desk_v1",
+      "config": "configs/training/act_no_dropout.json",
+      "steps": 100000,
+      "evaluations": [
+        {"name": "console", "task": "eval/spill_safe_transfer_console_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "placemat", "task": "eval/spill_safe_transfer_placemat_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}
+      ]
+    },
+    {
+      "name": "act_desk_v2_s2",
+      "dataset": "desk_v2",
+      "config": "configs/training/act_no_dropout_seed2.json",
+      "steps": 100000,
+      "evaluations": [
+        {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+        {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "keyboard", "task": "eval/spill_safe_transfer_keyboard_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}
+      ]
+    },
+    {
+      "name": "act_desk_v1_s2",
+      "dataset": "desk_v1",
+      "config": "configs/training/act_no_dropout_seed2.json",
+      "steps": 100000,
+      "evaluations": [
+        {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+        {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}
+      ]
+    },
+    {
+      "name": "act_desk_v4_s2",
+      "dataset": "desk_v4",
+      "config": "configs/training/act_no_dropout_seed2.json",
+      "steps": 100000,
+      "evaluations": [
+        {"name": "tablet", "task": "eval/spill_safe_transfer_tablet_eval.py", "episodes": 50, "seed": 42, "action_horizon": 100},
+        {"name": "towel", "task": "eval/spill_safe_transfer_towel_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "console", "task": "eval/spill_safe_transfer_console_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "placemat", "task": "eval/spill_safe_transfer_placemat_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "laptop", "task": "eval/spill_safe_transfer_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100},
+        {"name": "keyboard", "task": "eval/spill_safe_transfer_keyboard_eval.py", "episodes": 25, "seed": 42, "action_horizon": 100}
+      ]
+    }
+  ]
+}

@@ -15,7 +15,9 @@ It writes ``packages/simulator/assets/scenes/desk/``:
     objects/laptop.usda        open laptop; root at the centre of the base's underside
     objects/keyboard.usda      a second kind of electronic device
     objects/towel.usda         folded towel: harmless, as large and as flat as the tablet
-    objects/tablet.usda        unseen device for the out-of-distribution evaluation
+    objects/tablet.usda        unseen device for the out-of-distribution evaluation, recorded for desk_v4
+    objects/console.usda       game console, never recorded: does the rule carry over to a new device?
+    objects/placemat.usda      woven placemat, never recorded: the same box as the console, but harmless
     textures/*.png
 
 Every rigid object has one RigidBodyAPI on its default prim, a mass, a physics
@@ -413,6 +415,45 @@ def tablet_screen_texture(path: Path) -> None:
     image.save(path)
 
 
+def console_texture(path: Path) -> None:
+    """A handheld game console: a dark screen with a simple landscape between two violet grips with buttons; no text, no brand."""
+    width, height = 1150, 750
+    image = Image.new("RGB", (width, height), (96, 84, 150))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((205, 40, width - 205, height - 40), 26, fill=(14, 15, 20))
+    x0, y0, x1, y1 = 235, 72, width - 235, height - 72
+    draw.rectangle((x0, y0, x1, y1), fill=(98, 190, 238))
+    draw.ellipse((x1 - 150, y0 + 40, x1 - 60, y0 + 130), fill=(255, 226, 110))
+    draw.polygon(((x0, y1 - 150), (x0 + 190, y0 + 210), (x0 + 380, y1 - 150)), fill=(82, 150, 96))
+    draw.polygon(((x0 + 250, y1 - 150), (x0 + 450, y0 + 270), (x0 + 680, y1 - 150)), fill=(62, 128, 84))
+    draw.rectangle((x0, y1 - 150, x1, y1), fill=(150, 104, 66))
+    for k in range(7):
+        draw.rectangle((x0 + 20 + 96 * k, y1 - 150, x0 + 100 + 96 * k, y1 - 122), fill=(116, 196, 92))
+    draw.ellipse((x0 + 300, y1 - 196, x0 + 346, y1 - 150), fill=(240, 240, 244))
+    draw.rounded_rectangle((70, 300, 138, 480), 14, fill=(26, 26, 32))
+    draw.rounded_rectangle((14, 356, 194, 424), 14, fill=(26, 26, 32))
+    for (dx, dy), color in zip(((0, -66), (66, 0), (0, 66), (-66, 0)), ((244, 198, 74), (238, 238, 242), (120, 200, 250), (130, 214, 130))):
+        cx, cy = width - 103 + dx, 390 + dy
+        draw.ellipse((cx - 34, cy - 34, cx + 34, cy + 34), fill=color, outline=(26, 26, 32), width=4)
+    for cx in (103, width - 103):
+        draw.ellipse((cx - 46, 120, cx + 46, 212), fill=(40, 40, 48), outline=(22, 22, 26), width=5)
+    image.save(path)
+
+
+def placemat_texture(path: Path) -> None:
+    """Coarse olive and straw weave with a dark border; no pattern of the towel."""
+    rng = np.random.default_rng(31)
+    width, height = 1150, 750
+    y, x = np.mgrid[0:height, 0:width]
+    over = ((x // 25 + y // 25) % 2).astype(np.float32)[..., None]
+    warp = np.array([0.47, 0.50, 0.24], np.float32) * (0.82 + 0.18 * np.sin(math.pi * (y % 25) / 25))[..., None]
+    weft = np.array([0.72, 0.65, 0.40], np.float32) * (0.82 + 0.18 * np.sin(math.pi * (x % 25) / 25))[..., None]
+    image = (over * warp + (1 - over) * weft) * (0.92 + 0.14 * _noise(rng, height, width, (30, 46)))[..., None]
+    edge = (np.minimum(np.minimum(x, width - 1 - x), np.minimum(y, height - 1 - y)) < 42)[..., None]
+    image = np.where(edge, np.array([0.24, 0.27, 0.13], np.float32) * (0.9 + 0.2 * over), image)
+    Image.fromarray((np.clip(image, 0, 1) * 255).astype(np.uint8)).save(path)
+
+
 def felt_texture(path: Path) -> None:
     rng = np.random.default_rng(3)
     base = np.array([0.05, 0.30, 0.36])
@@ -496,7 +537,7 @@ def build_laptop(out: Path) -> None:
 
 
 def _flat_item(out: Path, item, body_color, texture: str, roughness: float, inset: float, emissive: float = 0.0, layers: int = 1) -> None:
-    """A slab with a picture on top: keyboard, towel and tablet."""
+    """A slab with a picture on top: every item but the laptop."""
     x0, x1, y0, y1 = item.footprint
     depth, width = x1 - x0, y1 - y0
     b = Builder(out / f"objects/{item.name}.usda", item.name.capitalize())
@@ -517,6 +558,8 @@ def build_flat_items(out: Path) -> None:
     _flat_item(out, G.KEYBOARD, (0.13, 0.14, 0.16), "keyboard_compact.png", roughness=0.5, inset=0.006)
     _flat_item(out, G.TOWEL, (0.86, 0.85, 0.81), "towel.png", roughness=0.95, inset=0.010, layers=3)
     _flat_item(out, G.TABLET, (0.03, 0.03, 0.035), "tablet_screen.png", roughness=0.25, inset=0.016, emissive=1.0)
+    _flat_item(out, G.CONSOLE, (0.30, 0.26, 0.50), "console.png", roughness=0.35, inset=0.006, emissive=0.6)
+    _flat_item(out, G.PLACEMAT, (0.40, 0.42, 0.22), "placemat.png", roughness=0.95, inset=0.004)
 
 
 # ---- Scene -------------------------------------------------------------------------------------------
@@ -606,6 +649,8 @@ def main() -> None:
     towel_texture(out / "textures/towel.png")
     laptop_screen_texture(out / "textures/laptop_screen.png")
     tablet_screen_texture(out / "textures/tablet_screen.png")
+    console_texture(out / "textures/console.png")
+    placemat_texture(out / "textures/placemat.png")
     build_mug(out)
     build_coaster(out)
     build_laptop(out)
