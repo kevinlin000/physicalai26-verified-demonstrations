@@ -234,6 +234,17 @@ def collect(root: Path) -> dict[str, object]:
     unseen = [log[1] for name, log in logs.items() if name.endswith(("__console", "__placemat")) and "_s2__" not in name]
     if unseen:  # two objects that no dataset contains, first training
         numbers |= {"unseen.episodes": sum(map(len, unseen)), "unseen.goal_successes": sum(sum(outcomes(e)["goal_reached"].values()) for e in unseen)}
+    routes = out / "analysis" / "routes.json"
+    way = {x["evaluation"]: {r["episode"]: r["class"] for r in x["rows"]} for x in json.loads(routes.read_text())} if routes.is_file() else {}
+    if {"act_desk_v4__console", "act_desk_v4__placemat"} <= way.keys():  # from how many starts did it pass above the one and around the other?
+        console, placemat = way["act_desk_v4__console"], way["act_desk_v4__placemat"]
+        numbers["unseen.v4_above_and_detour"] = sum(console[k] == "above" and placemat.get(k) == "detour" for k in console)
+    twice = [outcomes(logs[f"act_cup_v1_{t}__official"][1])["success"] for t in ("nodrop", "s2") if f"act_cup_v1_{t}__official" in logs]
+    effect = out / "analysis" / "coverage_effect.json"
+    if len(twice) == 2 and effect.is_file():  # starts that both trainings failed, and how many of them lie in a gap of the blue cup
+        gaps = set(json.loads(effect.read_text())["act_cup_v1_nodrop__official"]["blue_cup"]["failed_in_gaps"])
+        failed = {k for k in twice[0] if not twice[0][k] and not twice[1][k]}
+        numbers |= {"cups.v1_failed_twice": len(failed), "cups.v1_failed_twice_in_gaps": len(failed & gaps)}
     if {"act_desk_v4__tablet", "act_desk_v4__console"} <= logs.keys():  # the same starts with a device of the data and with an unseen one
         tablet, console = (outcomes(logs[f"act_desk_v4__{e}"][1])["success"] for e in ("tablet", "console"))
         table = paired_table({k: tablet[k] for k in console}, console)

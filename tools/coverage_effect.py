@@ -73,7 +73,7 @@ def main() -> None:
             covered = {k: bool(c) and c["episodes"] >= c["min_episodes"] for k, c in found.items()}
             others = {o: {"gap_successes": sum(good[o][k] for k, c in covered.items() if not c)} for o in args.evaluations if o != e}
             failing = sorted(({"i": c["i"], "j": c["j"], "episodes": c["episodes"], "runs": c["runs"], "failed": c["runs"] - c["successes"]} for c in cells if c["successes"] < c["runs"]), key=lambda c: -c["failed"])
-            result[e][name] = {**split(covered, good[e]), "cells": len(cells), "filled": sum(c["episodes"] >= c["min_episodes"] for c in cells), "same runs": others, "failing_cells": len(failing), "failing": failing}
+            result[e][name] = {**split(covered, good[e]), "cells": len(cells), "filled": sum(c["episodes"] >= c["min_episodes"] for c in cells), "same runs": others, "failed_in_gaps": sorted(k for k, c in covered.items() if not c and not good[e][k]), "failing_cells": len(failing), "failing": failing}
         maps[e] = cells_of(compared)[args.object]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".json").write_text(json.dumps(result, indent=1) + "\n")

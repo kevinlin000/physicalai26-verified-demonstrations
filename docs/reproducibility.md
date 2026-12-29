@@ -23,9 +23,16 @@ L4 (24 GB), 8 CPU cores and 50 GB of memory; `policy.json` names the GPU of ever
 | 2. look | `python scripts/experiments/run_plan.py configs/plans/smoke.json`, then `python tools/check_desk_smoke.py` | "everything as expected"; about half an hour |
 | 3. Entry | `python scripts/experiments/run_plan.py configs/plans/entry.json`, then the same with `entry_2.json` | `stores/<dataset>/verify.txt`, `outputs/rollout/*.jsonl`. The first plan also trains `act_cup_v0` and `act_cup_v1` with dropout, which we left out and do not report |
 | 4. Advanced | `python scripts/experiments/run_plan.py configs/plans/advanced.json` | the same. The runs with 50 actions and on seed 7 are extra commands: [Experiments](experiments.md) §5 |
-| 5. state | `... run_plan.py <plan> --status` | every line starts with `ok` |
+| 5. second trainings, unseen objects | `python scripts/experiments/run_plan.py configs/plans/seeds.json`, then the same with `cup_seeds.json` | the same. The specs of the plan do not name the console and the placemat, so their rollouts are compared once more by hand (below) |
+| 6. state | `... run_plan.py <plan> --status` | every line starts with `ok` |
 
-Without the simulator, steps 3 and 4 can be checked from the published datasets and checkpoints: `store.py ingest`
+The comparison that reports "0 episodes" for the console and the placemat needs the requirements that name them (results: `results/compare/*.unseen_objects.txt`):
+
+```bash
+python scripts/store.py compare --store stores/desk_v4 --spec my_specs/spill_safe_unseen/*.ttl --rollout-log outputs/rollout/act_desk_v4__console.jsonl
+```
+
+Without the simulator, steps 3 to 5 can be checked from the published datasets and checkpoints: `store.py ingest`
 and `verify` need only a dataset. What the other results need:
 
 | Result | Needed |
@@ -73,7 +80,7 @@ or `code_versions` if parts of an evaluation were made with different ones). Fir
 | Version | Logs |
 |---|---|
 | `dfbda` (this repository) | seed 42: `console` and `placemat`, and everything of the second trainings (`_s2`) |
-| `3512e` | seed 42: all of `act_desk_v1`, `act_desk_v2` and `act_desk_v4`, the keyboard of `act_desk_v3`, `act_cup_v0_nodrop__default` |
+| `3512e` | seed 42: the original scenes of `act_desk_v1`, `act_desk_v2` and `act_desk_v4` (first trainings), the keyboard of `act_desk_v3`, `act_cup_v0_nodrop__default` |
 | `7d59a` | seed 42: all of `act_desk_v0`, the other scenes of `act_desk_v3`, `act_cup_v0_nodrop__official`, `act_cup_v1_nodrop__official`, rollouts 25 to 99 of `act_cup_v2_nodrop__official`; seed 7: `act_desk_v3__diag_*` |
 | `f62de` | rollouts 0 to 24 of `act_cup_v2_nodrop__official`; seed 7: `act_cup_v2_nodrop__validation_h25` |
 | `24a17` | seed 7: the other validations of the cups |

@@ -165,7 +165,7 @@ than one thing:
 
 So the statement is always "the policy trained on this version against the policy
 trained on that one", not "the effect of this one property". One policy is trained on
-each version with the same settings and the same number of steps.
+each version with the same settings and the same number of steps, and a second one, with another seed, on v1, v2 and v4 ([Experiments](experiments.md) §7).
 
 ## 6. Evaluation protocol
 
@@ -180,10 +180,10 @@ each version with the same settings and the same number of steps.
 | free | nothing | straight | 25 |
 | aside | nothing; the laptop stands beside the robot | straight | 25 |
 
-Every policy is evaluated with laptop, tablet, towel, nothing and the laptop aside, with seed 42 and 100 actions per
+Every policy of the first trainings is evaluated with laptop, tablet, towel, nothing and the laptop aside, with seed 42 and 100 actions per
 prediction, and those of `desk_v2` to `desk_v4` with the keyboard too, because `desk_v3` is
 the first version that contains it ([Experiments §5](experiments.md#5-training)). Console and placemat were added at the end, for the policies of
-`desk_v1`, `desk_v2` and `desk_v4`; the second trainings (`_s2`) are evaluated in the scenes listed in `configs/plans/seeds.json`. Episode *k* has the same mug, coaster and
+`desk_v1`, `desk_v2` and `desk_v4`; the second trainings (`_s2`) are evaluated only in the scenes listed in `configs/plans/seeds.json`: not with nothing and not with the laptop aside, and with the laptop from the first 25 starts. Episode *k* has the same mug, coaster and
 light in every evaluation, and whatever lies in the way lies at the same place,
 so two policies, or two scenes, are compared in pairs.
 
@@ -204,6 +204,9 @@ python tools/check_desk_smoke.py
 
 # record, check, train and evaluate everything of the Advanced level
 python scripts/experiments/run_plan.py configs/plans/advanced.json
+
+# the second trainings and the two unseen objects
+python scripts/experiments/run_plan.py configs/plans/seeds.json
 
 # rebuild the assets (needs usd-core and Pillow, not the simulator)
 python scripts/assets/build_desk_assets.py

@@ -101,7 +101,7 @@ scene, a crashed one is repeated alone, and the seed of a chunk of 25 attempts i
 | recording, cups | `cup_wide_*`, `cup_wide_*_2`, `cup_default_course` | 1000–1002, 1100–1104, 2000–2007 |
 | recording, desk | `desk_laptop_a`, `_b`, `_c` and `_c_unaware`, `desk_free`, `desk_aside`, `desk_towel`, `desk_keyboard`, `desk_tablet` | 3000–3002, 3010–3011, 3020–3023, 3030–3031, 3040–3041, 3050–3051, 3060–3061, 3070–3071 |
 | smoke test | `look_*` | 9000–9005 |
-| training | `configs/training/*.json` | 1000 |
+| training | `configs/training/*.json` | 1000; 2000 for the second trainings (`act_no_dropout_seed2.json`) |
 | reported evaluations; three decisions were prompted by them, see below | `eval/*_eval.py` | 42 |
 | validation: the number of actions per prediction was chosen here | `eval/cup_stacking_eval.py`, `eval/spill_safe_transfer_eval.py` | 7 |
 | a look at the tablet with 100 actions, nothing chosen | `eval/spill_safe_transfer_tablet_eval.py` | 7 |
@@ -229,7 +229,19 @@ We expect the first policy to go around both and the second to cross both. For `
 
 **Results** (written afterwards, numbers from `results/`). Second training at the tablet: `act_desk_v1_s2` 10, `act_desk_v2_s2` 0, `act_desk_v4_s2` 40 of 50, so both comparisons came out as before
 (10 to 0, p = 0.002; 40 to 0, p < 0.001). Console, safe: `act_desk_v1` 17, `act_desk_v2` 0, `act_desk_v4` 10 and `act_desk_v4_s2` 10 of 25. Placemat, detours: 20, 19, 21 and 22 of 25.
-By the table above, `desk_v1` goes around whatever is there, and for `desk_v2` and `desk_v4` the look of the single object decides in a way that we cannot name.
+By the table above, `desk_v1` goes around whatever is there, and for `desk_v2` and `desk_v4` the look of the single object decides in a way that we cannot name. The table does not say how to sum up mixed outcomes;
+we went by the majority of the rollouts (`act_desk_v4`: above the console in 15 of 25, a detour at the placemat in 21, both from 14 starts). One new device cannot show whether a network holds the class "device". It shows that the safe way past the tablet did not carry over reliably.
+
+The other scenes, first and second training, successes (laptop: the same 25 starts):
+
+| Policy | Laptop | Keyboard | Tablet | Towel |
+|---|---|---|---|---|
+| `desk_v1` | 25, 14 of 25 | | 41, 10 of 50 | 24, 9 of 25 |
+| `desk_v2` | 24, 24 of 25 | 4, 0 of 25 | 0, 0 of 50 | 25, 24 of 25 |
+| `desk_v4` | 24, 25 of 25 | 22, 16 of 25 | 46, 40 of 50 | 24, 25 of 25 |
+
+These comparisons between the two trainings were not planned. `act_desk_v1_s2` never lifted the mug in 51 of these 100 rollouts, and in 39 of the 49 that began with the mug less than 50 cm in front of the robot's base (its *x* coordinate);
+`act_desk_v1` always lifted it from the same starts. The two trainings differ only in the seed. We do not know why the second one fails there.
 
 ## 8. A second training of the cup policies (planned before the runs)
 
@@ -245,7 +257,8 @@ of GPU (the first two ran in fp16), 60,000 steps, no dropout, 50 actions per pre
 - Both results are reported, whatever comes out, and no training is added after them.
 
 **Results** (written afterwards). `act_cup_v2_s2` 93, `act_cup_v1_s2` 65 of 100; 32 starts were solved only by the first and 4 only by the second (p < 0.001), so the step was repeated.
-All 31 starts that `act_cup_v1_nodrop` failed were failed by `act_cup_v1_s2` too; `act_cup_v2_nodrop` and `act_cup_v2_s2` have no failed start in common.
+Seen afterwards: all 31 starts that `act_cup_v1_nodrop` failed were failed by `act_cup_v1_s2` too, 29 of them in gaps of the blue cup; `act_cup_v2_nodrop` and `act_cup_v2_s2`, with 7 failures each, have no failed start in common.
+This fits gaps in the data as the reason in the first case and not in the second. It proves neither: gaps may lie at harder places, and two sets of 7 out of 100 starts drawn at random share none in 59 % of all cases.
 
 ## 9. Changes to provided files
 
