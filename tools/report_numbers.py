@@ -224,7 +224,7 @@ def collect(root: Path) -> dict[str, object]:
     routes = out / "analysis" / "routes.json"
     if routes.is_file():  # starts from which one policy goes around the tablet and straight over the towel
         rows = {r["evaluation"]: {x["episode"]: x for x in r["rows"]} for r in json.loads(routes.read_text())}
-        for policy in {name.split("__")[0] for name in rows}:
+        for policy in sorted({name.split("__")[0] for name in rows}):
             tablet, towel = rows.get(f"{policy}__tablet"), rows.get(f"{policy}__towel")
             if tablet and towel:
                 numbers[f"{policy}.both.starts"] = len(tablet.keys() & towel.keys())

@@ -11,7 +11,7 @@ trained on different versions of the data. A line is the centre of the mug; it i
 
 ## Results in short
 
-**Cup stacking (Entry level).** Three datasets, the same network and settings (`cup_v0` was trained in bf16, the other two in fp16), the same 100 starts (seed 42):
+**Cup stacking (Entry level).** Three datasets, the same network and settings (`cup_v0` was trained in bf16, the other two in fp16), the same 100 starts (seed 42), first training:
 
 | Training data | Coverage requirements met | Success |
 |---|---|---|
@@ -23,8 +23,8 @@ The verification shows where `cup_v1` has gaps, and it can do so before anything
 58 of 60 rollouts that began outside the gaps of the blue cup and in
 11 of 40 inside them.
 
-Both were trained a second time (seed 2000, bf16) and gave 65 and 93 of 100. Every start that the first policy of `cup_v1` failed was failed by the second one too, while the two
-policies of `cup_v2` have no failed start in common: the first kind of failure comes from the gaps in the data, the second looks like the chance of a training.
+Both were trained a second time (seed 2000, bf16) and gave 65 and 93 of 100. All 31 starts that the first policy of `cup_v1` failed were failed by the second one too, 29 of them
+in the gaps. The two policies of `cup_v2` have no failed start in common.
 
 ![Coverage and success](docs/images/coverage.png)
 
@@ -46,10 +46,10 @@ policies of `cup_v2` have no failed start in common: the first kind of failure c
   41 of 50 rollouts, but it makes the same detour around a towel and with nothing on the way. With half of the laptop episodes replaced by scenes in which the straight way is right (`desk_v2`), the needless detours ended, and the policy carried the mug over the tablet in
   50 of 50. The comparison tool names the missing device, and with episodes that show it the result changed (keyboard: `desk_v2` to `desk_v3`; tablet: `desk_v3` to `desk_v4`).
 - With all six scenes in the data (`desk_v4`), one policy goes around three kinds of devices and straight over a towel: 186 of 200 mugs delivered safely.
-- It has not learned the idea of a device. A game console that no dataset contains it passed safely in 10 of 25 rollouts only: it moves aside, but not far enough. It also goes around a harmless
+- This does not carry over to a new device. A game console that no dataset contains it passed safely in only 10 of 25 rollouts (in both trainings): it moves aside, but not far enough. It also goes around a harmless
   placemat of the same size (21 of 25).
 - **Trained a second time** (seed 2000), the comparison at the tablet came out the same way: `desk_v1` 10, `desk_v2` 0 and `desk_v4` 40 of 50. But the second policy of `desk_v1`
-  is much weaker than the first (41), because it often fails to pick up the mug. One training is one sample.
+  is much weaker than the first (41), because it often fails to pick up the mug, and that of `desk_v4` is worse at the keyboard (16 instead of 22 of 25). One training is one sample: [all results](docs/experiments.md#7-second-training-and-unseen-objects-planned-before-the-runs).
 - Not all policies were trained in the same precision: `cup_v0`, `desk_v1`, `desk_v2` and `desk_v4` in bf16, `cup_v1`, `cup_v2` and `desk_v3` in fp16, `desk_v0` in both, one after the other. The second trainings are all in bf16. More limits: [docs/reproducibility.md](docs/reproducibility.md).
 
 ## What is new here
