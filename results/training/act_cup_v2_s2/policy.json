@@ -1,0 +1,7 @@
+{
+ "policy": "act_cup_v2_s2",
+ "dataset": "cup_v2",
+ "steps": 60000,
+ "seconds": 11140,
+ "gpu": "NVIDIA L4"
+}

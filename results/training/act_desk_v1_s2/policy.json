@@ -1,0 +1,7 @@
+{
+ "policy": "act_desk_v1_s2",
+ "dataset": "desk_v1",
+ "steps": 100000,
+ "seconds": 21912,
+ "gpu": "NVIDIA L4"
+}

@@ -1,0 +1,45 @@
+Store   : stores/desk_v4
+Spec    : scene_context
+Rollout : act_desk_v4__placemat  (eval/spill_safe_transfer_placemat_eval.py, seed 42)
+Runs    : 25 finished, 25 succeeded
+
+[what stands on the way]
+  placemat: 0 episode(s) in the dataset, success 25/25  (not covered)
+
+In distribution (covered on every axis: scene_context): 0/25 runs (0%)
+  success 0/0 in distribution vs 25/25 outside
+
+WARNING   25 run(s) in a situation that the dataset does not show often enough: placemat
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/desk_v4
+Spec    : trajectory_safety
+Rollout : act_desk_v4__placemat  (eval/spill_safe_transfer_placemat_eval.py, seed 42)
+Runs    : 25 finished, 25 succeeded
+
+[mug (LiquidContainer) past every ElectronicDevice: keyboard, laptop] 25 runs
+  limits of a run       : clearance >= 0 m, tilt <= 35 deg, shift <= 0.005 m
+  goal reached          : 25/25 (100%)
+  goal reached safely   : 25/25 (100%)
+  goal reached, unsafe  : 0/25
+  rule kept             : 25/25; broken by clearance 0, tilt 0, shift 0
+
+In distribution (covered on every axis: trajectory_safety): 25/25 runs (100%)
+  success 25/25 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_desk_v4__placemat
+Specs   : scene_context, trajectory_safety
+
+In distribution on every axis (scene_context, trajectory_safety): 0/25 runs (0%)
+  success 0/0 in distribution vs 25/25 outside
+
+RESULT: the dataset does NOT cover every rollout run on every axis

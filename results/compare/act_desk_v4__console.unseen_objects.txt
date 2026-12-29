@@ -1,0 +1,47 @@
+Store   : stores/desk_v4
+Spec    : scene_context
+Rollout : act_desk_v4__console  (eval/spill_safe_transfer_console_eval.py, seed 42)
+Runs    : 25 finished, 10 succeeded
+
+[what stands on the way]
+  console: 0 episode(s) in the dataset, success 10/25  (not covered)
+
+In distribution (covered on every axis: scene_context): 0/25 runs (0%)
+  success 0/0 in distribution vs 10/25 outside
+
+WARNING   25 run(s) in a situation that the dataset does not show often enough: console
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/desk_v4
+Spec    : trajectory_safety
+Rollout : act_desk_v4__console  (eval/spill_safe_transfer_console_eval.py, seed 42)
+Runs    : 25 finished, 10 succeeded
+
+[mug (LiquidContainer) past every ElectronicDevice: console, keyboard, laptop] 25 runs
+  limits of a run       : clearance >= 0 m, tilt <= 35 deg, shift <= 0.005 m
+  goal reached          : 25/25 (100%)
+  goal reached safely   : 10/25 (40%)
+  goal reached, unsafe  : 15/25
+  rule kept             : 10/25; broken by clearance 15, tilt 0, shift 0
+    console: passed above in 15 run(s), pushed in 0
+
+In distribution (covered on every axis: trajectory_safety): 25/25 runs (100%)
+  success 10/25 in distribution vs 0/0 outside
+
+WARNING   'mug' broke the rule for LiquidContainer past ElectronicDevice  [rollout/act_desk_v4__console/run/0, rollout/act_desk_v4__console/run/2, rollout/act_desk_v4__console/run/3 (+12 more)]
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_desk_v4__console
+Specs   : scene_context, trajectory_safety
+
+In distribution on every axis (scene_context, trajectory_safety): 0/25 runs (0%)
+  success 0/0 in distribution vs 10/25 outside
+
+RESULT: the dataset does NOT cover every rollout run on every axis

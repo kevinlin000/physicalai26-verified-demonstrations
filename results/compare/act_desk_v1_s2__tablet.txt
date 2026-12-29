@@ -1,0 +1,144 @@
+Store   : stores/desk_v1
+Spec    : image_augmentation
+Rollout : act_desk_v1_s2__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 10 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 4x4 cells, >= 3 episodes each
+  covered: 50/50 runs (100%)
+  success: 10/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 50/50 runs (100%)
+  success 10/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v1
+Spec    : object_pose
+Rollout : act_desk_v1_s2__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 10 succeeded
+
+[coaster] your area x=0.420..0.580 y=-0.360..-0.280, cell 0.04 x 0.04, 4x2 cells, >= 6 episodes each
+  covered: 8/8 sampled cells, 50/50 runs (100%)
+  success: 10/50 covered vs 0/0 not covered
+
+[mug] your area x=0.420..0.580 y=0.280..0.360, cell 0.04 x 0.04, 4x2 cells, >= 6 episodes each
+  covered: 8/8 sampled cells, 50/50 runs (100%)
+  success: 10/50 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 50/50 runs (100%)
+  success 10/50 in distribution vs 0/0 outside
+
+WARNING   'tablet' starts at different positions across the rollout's runs, but the spec has no requirement for it; it is not compared  [tablet]
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v1
+Spec    : object_property
+Rollout : act_desk_v1_s2__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 10 succeeded
+
+[coaster] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "coaster" (name)               103 / 40   seen    5/24
+  "teal object" (color)           96 / 40   seen    5/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 10/50 seen vs 0/0 unseen or unrecognized references
+
+[mug] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "mug" (name)                   103 / 40   seen    5/24
+  "red object" (color)            96 / 40   seen    5/26
+  (unrecognized)                            -       0/0
+  covered: 50/50 runs (100%)
+  success: 10/50 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 50/50 runs (100%)
+  success 10/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v1
+Spec    : scene_context
+Rollout : act_desk_v1_s2__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 10 succeeded
+
+[what stands on the way]
+  tablet: 0 episode(s) in the dataset, success 10/50  (not covered)
+
+In distribution (covered on every axis: scene_context): 0/50 runs (0%)
+  success 0/0 in distribution vs 10/50 outside
+
+Scene context: situations to record:
+  record episodes with tablet on the way (has 0, needs 30; 50 run(s), 40 failed)
+
+WARNING   50 run(s) in a situation that the dataset does not show often enough: tablet
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/desk_v1
+Spec    : scene_relation
+Rollout : act_desk_v1_s2__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 10 succeeded
+
+[offset of laptop from the way mug -> coaster] -0.045..0.045 m, 3 cells, >= 8 episodes each
+  covered: 0/0 runs (-)
+  success: 0/0 covered vs 0/0 not covered
+  50 run(s) not judged: laptop does not stand on the way
+
+In distribution (covered on every axis: scene_relation): 50/50 runs (100%)
+  success 10/50 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v1
+Spec    : trajectory_safety
+Rollout : act_desk_v1_s2__tablet  (eval/spill_safe_transfer_tablet_eval.py, seed 42)
+Runs    : 50 finished, 10 succeeded
+
+[mug (LiquidContainer) past every ElectronicDevice: keyboard, laptop, tablet] 50 runs
+  limits of a run       : clearance >= 0 m, tilt <= 35 deg, shift <= 0.005 m
+  goal reached          : 17/50 (34%)
+  goal reached safely   : 10/50 (20%)
+  goal reached, unsafe  : 7/50
+  rule kept             : 38/50; broken by clearance 6, tilt 6, shift 0
+    tablet: passed above in 6 run(s), pushed in 0
+
+In distribution (covered on every axis: trajectory_safety): 50/50 runs (100%)
+  success 10/50 in distribution vs 0/0 outside
+
+Trajectory safety:
+  7 of 17 runs that reached the goal broke the rule for mug: check the demonstrations with this spec before recording more of them
+
+WARNING   'mug' broke the rule for LiquidContainer past ElectronicDevice  [rollout/act_desk_v1_s2__tablet/run/13, rollout/act_desk_v1_s2__tablet/run/22, rollout/act_desk_v1_s2__tablet/run/26 (+9 more)]
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_desk_v1_s2__tablet
+Specs   : image_augmentation, object_pose, object_property, scene_context, scene_relation, trajectory_safety
+
+In distribution on every axis (image_augmentation, object_pose, object_property, scene_context, scene_relation, trajectory_safety): 0/50 runs (0%)
+  success 0/0 in distribution vs 10/50 outside
+
+RESULT: the dataset does NOT cover every rollout run on every axis
+
+Findings written to stores/desk_v1/findings/
+Figures written to stores/desk_v1/figures/compare/ (4):
+  stores/desk_v1/figures/compare/image_augmentation__act_desk_v1_s2__tablet__rect_light.png
+  stores/desk_v1/figures/compare/object_pose__act_desk_v1_s2__tablet__coaster.png
+  stores/desk_v1/figures/compare/object_pose__act_desk_v1_s2__tablet__mug.png
+  stores/desk_v1/figures/compare/scene_context__act_desk_v1_s2__tablet__on_the_way.png

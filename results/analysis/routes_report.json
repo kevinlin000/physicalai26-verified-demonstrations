@@ -11,6 +11,9 @@
   },
   "device_in_the_way": 50,
   "succeeded": 21,
+  "went_aside": 26,
+  "aside_cm": 9.7,
+  "clearance_cm": -6.6,
   "rows": [
    {
     "episode": 0,
@@ -626,6 +629,9 @@
   },
   "device_in_the_way": 50,
   "succeeded": 17,
+  "went_aside": 22,
+  "aside_cm": 4.1,
+  "clearance_cm": -6.5,
   "rows": [
    {
     "episode": 0,
@@ -1240,6 +1246,9 @@
   },
   "device_in_the_way": 0,
   "succeeded": 24,
+  "went_aside": 25,
+  "aside_cm": 16.5,
+  "clearance_cm": null,
   "rows": [
    {
     "episode": 0,
@@ -1555,6 +1564,9 @@
   },
   "device_in_the_way": 50,
   "succeeded": 50,
+  "went_aside": 50,
+  "aside_cm": 20.1,
+  "clearance_cm": 4.0,
   "rows": [
    {
     "episode": 0,
@@ -2170,6 +2182,9 @@
   },
   "device_in_the_way": 50,
   "succeeded": 41,
+  "went_aside": 50,
+  "aside_cm": 15.3,
+  "clearance_cm": 2.2,
   "rows": [
    {
     "episode": 0,
@@ -2785,6 +2800,9 @@
   },
   "device_in_the_way": 0,
   "succeeded": 24,
+  "went_aside": 24,
+  "aside_cm": 12.2,
+  "clearance_cm": null,
   "rows": [
    {
     "episode": 0,
@@ -3100,6 +3118,9 @@
   },
   "device_in_the_way": 50,
   "succeeded": 48,
+  "went_aside": 50,
+  "aside_cm": 20.0,
+  "clearance_cm": 3.4,
   "rows": [
    {
     "episode": 0,
@@ -3715,6 +3736,9 @@
   },
   "device_in_the_way": 50,
   "succeeded": 0,
+  "went_aside": 13,
+  "aside_cm": 3.7,
+  "clearance_cm": -7.8,
   "rows": [
    {
     "episode": 0,
@@ -4330,6 +4354,9 @@
   },
   "device_in_the_way": 0,
   "succeeded": 24,
+  "went_aside": 0,
+  "aside_cm": 2.3,
+  "clearance_cm": null,
   "rows": [
    {
     "episode": 0,
@@ -4645,6 +4672,9 @@
   },
   "device_in_the_way": 50,
   "succeeded": 46,
+  "went_aside": 50,
+  "aside_cm": 20.1,
+  "clearance_cm": 3.4,
   "rows": [
    {
     "episode": 0,
@@ -5260,6 +5290,9 @@
   },
   "device_in_the_way": 50,
   "succeeded": 46,
+  "went_aside": 50,
+  "aside_cm": 14.0,
+  "clearance_cm": 2.5,
   "rows": [
    {
     "episode": 0,
@@ -5875,6 +5908,9 @@
   },
   "device_in_the_way": 0,
   "succeeded": 24,
+  "went_aside": 0,
+  "aside_cm": 2.7,
+  "clearance_cm": null,
   "rows": [
    {
     "episode": 0,

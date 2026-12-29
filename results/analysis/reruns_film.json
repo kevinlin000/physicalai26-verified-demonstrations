@@ -1,0 +1,91 @@
+{
+ "total": {
+  "episodes": 36,
+  "same_starts": 36,
+  "same_outcomes": 35,
+  "clearance_mm": 10,
+  "tilt_deg": 1.3
+ },
+ "pairs": [
+  {
+   "evaluation": "act_cup_v2_nodrop__official",
+   "episodes": 2,
+   "same_starts": 2,
+   "same_outcomes": 1,
+   "clearance_mm": 0,
+   "tilt_deg": 0.0
+  },
+  {
+   "evaluation": "act_cup_v2_nodrop__official",
+   "episodes": 2,
+   "same_starts": 2,
+   "same_outcomes": 2,
+   "clearance_mm": 0,
+   "tilt_deg": 0.0
+  },
+  {
+   "evaluation": "act_desk_v0__laptop",
+   "episodes": 4,
+   "same_starts": 4,
+   "same_outcomes": 4,
+   "clearance_mm": 10,
+   "tilt_deg": 0.1
+  },
+  {
+   "evaluation": "act_desk_v3__tablet",
+   "episodes": 4,
+   "same_starts": 4,
+   "same_outcomes": 4,
+   "clearance_mm": 6,
+   "tilt_deg": 0.3
+  },
+  {
+   "evaluation": "act_desk_v4__aside",
+   "episodes": 4,
+   "same_starts": 4,
+   "same_outcomes": 4,
+   "clearance_mm": 2,
+   "tilt_deg": 0.5
+  },
+  {
+   "evaluation": "act_desk_v4__free",
+   "episodes": 4,
+   "same_starts": 4,
+   "same_outcomes": 4,
+   "clearance_mm": 3,
+   "tilt_deg": 0.5
+  },
+  {
+   "evaluation": "act_desk_v4__keyboard",
+   "episodes": 4,
+   "same_starts": 4,
+   "same_outcomes": 4,
+   "clearance_mm": 8,
+   "tilt_deg": 1.3
+  },
+  {
+   "evaluation": "act_desk_v4__laptop",
+   "episodes": 4,
+   "same_starts": 4,
+   "same_outcomes": 4,
+   "clearance_mm": 6,
+   "tilt_deg": 0.6
+  },
+  {
+   "evaluation": "act_desk_v4__tablet",
+   "episodes": 4,
+   "same_starts": 4,
+   "same_outcomes": 4,
+   "clearance_mm": 4,
+   "tilt_deg": 0.2
+  },
+  {
+   "evaluation": "act_desk_v4__towel",
+   "episodes": 4,
+   "same_starts": 4,
+   "same_outcomes": 4,
+   "clearance_mm": 3,
+   "tilt_deg": 0.3
+  }
+ ]
+}

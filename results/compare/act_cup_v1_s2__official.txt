@@ -1,0 +1,128 @@
+Store   : stores/cup_v1
+Spec    : image_augmentation
+Rollout : act_cup_v1_s2__official  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 100 finished, 65 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 4x4 cells, >= 3 episodes each
+  covered: 86/100 runs (86%)
+  success: 54/86 covered vs 11/14 not covered
+
+In distribution (covered on every axis: image_augmentation): 86/100 runs (86%)
+  success 54/86 in distribution vs 11/14 outside
+
+Lighting: where to record more episodes:
+  rect_light: record more episodes with intensity 3875..5250 and 5625..6500 K (has 2, needs 3; 8 run(s), 2 failed)
+  rect_light: record more episodes with intensity 6625..8000 and 3000..3875 K (has 2, needs 3; 6 run(s), 1 failed)
+
+WARNING   'rect_light': 14 run(s) started with lighting the dataset does not cover (3 failed)  [rect_light/cell/(3, 0), rect_light/cell/(1, 3)]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/cup_v1
+Spec    : object_pose
+Rollout : act_cup_v1_s2__official  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 100 finished, 65 succeeded
+
+[blue_cup] your area x=8.800..9.000 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 10/16 sampled cells, 60/100 runs (60%)
+  success: 55/60 covered vs 10/40 not covered
+
+[pink_cup] your area x=9.000..9.200 y=6.380..6.580, cell 0.05 x 0.05, 4x4 cells, >= 3 episodes each
+  covered: 10/16 sampled cells, 63/100 runs (63%)
+  success: 41/63 covered vs 24/37 not covered
+
+In distribution (covered on every axis: object_pose): 37/100 runs (37%)
+  success 34/37 in distribution vs 31/63 outside
+
+Record more episodes here (20 more at least; cells with failed rollout runs first):
+  blue_cup cell (i=0, j=3) x=[8.800, 8.850] y=[6.530, 6.580] centre (8.825, 6.555): has 0, needs 3 more; 9 rollout run(s) started here, 9 failed
+  blue_cup cell (i=1, j=3) x=[8.850, 8.900] y=[6.530, 6.580] centre (8.875, 6.555): has 1, needs 2 more; 9 rollout run(s) started here, 9 failed
+  blue_cup cell (i=0, j=2) x=[8.800, 8.850] y=[6.480, 6.530] centre (8.825, 6.505): has 2, needs 1 more; 8 rollout run(s) started here, 8 failed
+  blue_cup cell (i=2, j=3) x=[8.900, 8.950] y=[6.530, 6.580] centre (8.925, 6.555): has 1, needs 2 more; 5 rollout run(s) started here, 4 failed
+  pink_cup cell (i=0, j=1) x=[9.000, 9.050] y=[6.430, 6.480] centre (9.025, 6.455): has 1, needs 2 more; 5 rollout run(s) started here, 3 failed
+  pink_cup cell (i=3, j=3) x=[9.150, 9.200] y=[6.530, 6.580] centre (9.175, 6.555): has 1, needs 2 more; 6 rollout run(s) started here, 3 failed
+  pink_cup cell (i=0, j=3) x=[9.000, 9.050] y=[6.530, 6.580] centre (9.025, 6.555): has 2, needs 1 more; 8 rollout run(s) started here, 3 failed
+  pink_cup cell (i=0, j=2) x=[9.000, 9.050] y=[6.480, 6.530] centre (9.025, 6.505): has 1, needs 2 more; 5 rollout run(s) started here, 2 failed
+  pink_cup cell (i=1, j=1) x=[9.050, 9.100] y=[6.430, 6.480] centre (9.075, 6.455): has 1, needs 2 more; 5 rollout run(s) started here, 1 failed
+  pink_cup cell (i=2, j=2) x=[9.100, 9.150] y=[6.480, 6.530] centre (9.125, 6.505): has 2, needs 1 more; 8 rollout run(s) started here, 1 failed
+  blue_cup cell (i=0, j=1) x=[8.800, 8.850] y=[6.430, 6.480] centre (8.825, 6.455): has 2, needs 1 more; 7 rollout run(s) started here, 0 failed
+  blue_cup cell (i=3, j=2) x=[8.950, 9.000] y=[6.480, 6.530] centre (8.975, 6.505): has 2, needs 1 more; 2 rollout run(s) started here, 0 failed
+
+WARNING   'blue_cup': 6 of 16 sampled cell(s) are not covered by the dataset (40 run(s), 30 failed)  [blue_cup/cell/(0, 1), blue_cup/cell/(0, 2), blue_cup/cell/(3, 2) (+3 more)]
+WARNING   'pink_cup': 6 of 16 sampled cell(s) are not covered by the dataset (37 run(s), 13 failed)  [pink_cup/cell/(0, 1), pink_cup/cell/(1, 1), pink_cup/cell/(0, 2) (+3 more)]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+Store   : stores/cup_v1
+Spec    : object_property
+Rollout : act_cup_v1_s2__official  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 100 finished, 65 succeeded
+
+[blue_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "blue cup" (name)               59 / 20   seen    31/46
+  "blue object" (color)           27 / 20   seen    34/54
+  (unrecognized)                            -       0/0
+  covered: 100/100 runs (100%)
+  success: 65/100 seen vs 0/0 unseen or unrecognized references
+
+[pink_cup] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "pink cup" (name)               59 / 20   seen    31/46
+  "pink object" (color)           27 / 20   seen    34/54
+  (unrecognized)                            -       0/0
+  covered: 100/100 runs (100%)
+  success: 65/100 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 100/100 runs (100%)
+  success 65/100 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/cup_v1
+Spec    : scene_relation
+Rollout : act_cup_v1_s2__official  (eval/cup_stacking_eval.py, seed 42)
+Runs    : 100 finished, 65 succeeded
+
+[distance blue_cup - pink_cup] 0.11..0.41 m, 5 cells, >= 10 episodes each
+  covered: 87/100 runs (87%)
+  success: 59/87 covered vs 6/13 not covered
+    0.11..0.17 m: 32 episode(s), success 20/25
+    0.17..0.23 m: 29 episode(s), success 19/26
+    0.23..0.29 m: 19 episode(s), success 20/36
+    0.29..0.35 m: 5 episode(s), success 5/10  (not covered)
+    0.35..0.41 m: 0 episode(s), success 1/3  (not covered)
+
+In distribution (covered on every axis: scene_relation): 87/100 runs (87%)
+  success 59/87 in distribution vs 6/13 outside
+
+Scene relations: where to record more episodes:
+  distance blue_cup - pink_cup: record more episodes in 0.29..0.35 m (has 5, needs 10; 10 run(s), 5 failed)
+  distance blue_cup - pink_cup: record more episodes in 0.35..0.41 m (has 0, needs 10; 3 run(s), 2 failed)
+
+WARNING   distance blue_cup - pink_cup: 13 run(s) started where the dataset has too few episodes, or without a value (7 failed)  [cell 3, cell 4]
+
+RESULT: the dataset does NOT cover every rollout run; see above
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_cup_v1_s2__official
+Specs   : image_augmentation, object_pose, object_property, scene_relation
+
+In distribution on every axis (image_augmentation, object_pose, object_property, scene_relation): 29/100 runs (29%)
+  success 26/29 in distribution vs 39/71 outside
+
+RESULT: the dataset does NOT cover every rollout run on every axis
+
+Findings written to stores/cup_v1/findings/
+Figures written to stores/cup_v1/figures/compare/ (4):
+  stores/cup_v1/figures/compare/image_augmentation__act_cup_v1_s2__official__rect_light.png
+  stores/cup_v1/figures/compare/object_pose__act_cup_v1_s2__official__blue_cup.png
+  stores/cup_v1/figures/compare/object_pose__act_cup_v1_s2__official__pink_cup.png
+  stores/cup_v1/figures/compare/scene_relation__act_cup_v1_s2__official__distance_blue_cup_pink_cup.png

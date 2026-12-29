@@ -1,0 +1,123 @@
+Store   : stores/desk_v2
+Spec    : image_augmentation
+Rollout : act_desk_v2__placemat  (eval/spill_safe_transfer_placemat_eval.py, seed 42)
+Runs    : 25 finished, 25 succeeded
+
+[rect_light] intensity=2500..8000  temperature=3000..6500 K, 4x4 cells, >= 3 episodes each
+  covered: 25/25 runs (100%)
+  success: 25/25 covered vs 0/0 not covered
+
+In distribution (covered on every axis: image_augmentation): 25/25 runs (100%)
+  success 25/25 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v2
+Spec    : object_pose
+Rollout : act_desk_v2__placemat  (eval/spill_safe_transfer_placemat_eval.py, seed 42)
+Runs    : 25 finished, 25 succeeded
+
+[coaster] your area x=0.420..0.580 y=-0.360..-0.280, cell 0.04 x 0.04, 4x2 cells, >= 6 episodes each
+  covered: 8/8 sampled cells, 25/25 runs (100%)
+  success: 25/25 covered vs 0/0 not covered
+
+[mug] your area x=0.420..0.580 y=0.280..0.360, cell 0.04 x 0.04, 4x2 cells, >= 6 episodes each
+  covered: 8/8 sampled cells, 25/25 runs (100%)
+  success: 25/25 covered vs 0/0 not covered
+
+In distribution (covered on every axis: object_pose): 25/25 runs (100%)
+  success 25/25 in distribution vs 0/0 outside
+
+WARNING   'placemat' starts at different positions across the rollout's runs, but the spec has no requirement for it; it is not compared  [placemat]
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v2
+Spec    : object_property
+Rollout : act_desk_v2__placemat  (eval/spill_safe_transfer_placemat_eval.py, seed 42)
+Runs    : 25 finished, 25 succeeded
+
+[coaster] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "coaster" (name)               116 / 40   seen    11/11
+  "teal object" (color)           84 / 40   seen    14/14
+  (unrecognized)                            -       0/0
+  covered: 25/25 runs (100%)
+  success: 25/25 seen vs 0/0 unseen or unrecognized references
+
+[mug] per reference: dataset episodes / needed, seen or unseen, rollout successes / runs
+  "mug" (name)                   116 / 40   seen    11/11
+  "red object" (color)            84 / 40   seen    14/14
+  (unrecognized)                            -       0/0
+  covered: 25/25 runs (100%)
+  success: 25/25 seen vs 0/0 unseen or unrecognized references
+
+In distribution (covered on every axis: object_property): 25/25 runs (100%)
+  success 25/25 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v2
+Spec    : scene_context
+Rollout : act_desk_v2__placemat  (eval/spill_safe_transfer_placemat_eval.py, seed 42)
+Runs    : 25 finished, 25 succeeded
+
+[what stands on the way]
+
+ERROR     The rollout has 'placemat', but the spec does not say what it is; add it to cp:hasTaskObject with its class
+
+RESULT: comparison could not be made
+
+================================================================================
+
+Store   : stores/desk_v2
+Spec    : scene_relation
+Rollout : act_desk_v2__placemat  (eval/spill_safe_transfer_placemat_eval.py, seed 42)
+Runs    : 25 finished, 25 succeeded
+
+[offset of laptop from the way mug -> coaster] -0.045..0.045 m, 3 cells, >= 8 episodes each
+  covered: 0/0 runs (-)
+  success: 0/0 covered vs 0/0 not covered
+  25 run(s) not judged: laptop does not stand on the way
+
+In distribution (covered on every axis: scene_relation): 25/25 runs (100%)
+  success 25/25 in distribution vs 0/0 outside
+
+
+RESULT: the dataset covers every rollout run
+
+================================================================================
+
+Store   : stores/desk_v2
+Spec    : trajectory_safety
+Rollout : act_desk_v2__placemat  (eval/spill_safe_transfer_placemat_eval.py, seed 42)
+Runs    : 25 finished, 25 succeeded
+
+ERROR     The rollout has 'placemat', but the spec does not say what it is; add it to cp:hasTaskObject with its class
+
+RESULT: comparison could not be made
+
+================================================================================
+
+COMBINED (all spec files together)
+Rollout : act_desk_v2__placemat
+Specs   : image_augmentation, object_pose, object_property, scene_relation
+
+NOTE      Not combined (comparison failed or has no axis): scene_context, trajectory_safety; fix those specs to get a verdict over every axis
+In distribution on every axis (image_augmentation, object_pose, object_property, scene_relation): 25/25 runs (100%)
+  success 25/25 in distribution vs 0/0 outside
+
+RESULT: the dataset does NOT cover every rollout run on every axis given
+
+Findings written to stores/desk_v2/findings/
+Figures written to stores/desk_v2/figures/compare/ (3):
+  stores/desk_v2/figures/compare/image_augmentation__act_desk_v2__placemat__rect_light.png
+  stores/desk_v2/figures/compare/object_pose__act_desk_v2__placemat__coaster.png
+  stores/desk_v2/figures/compare/object_pose__act_desk_v2__placemat__mug.png
